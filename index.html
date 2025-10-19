@@ -1,0 +1,2894 @@
+<!DOCTYPE html>
+<html lang="id" class="h-full">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Apotik Kuri Wamesa - Sistem Manajemen</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body {
+            box-sizing: border-box;
+        }
+        .fade-in {
+            animation: fadeIn 0.3s ease-in;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .slide-in {
+            animation: slideIn 0.3s ease-out;
+        }
+        @keyframes slideIn {
+            from { transform: translateX(-100%); }
+            to { transform: translateX(0); }
+        }
+    </style>
+</head>
+<body class="h-full bg-gradient-to-br from-blue-50 to-green-50">
+    <div class="flex h-full">
+        <!-- Sidebar -->
+        <nav class="w-64 bg-white shadow-lg border-r border-gray-200 flex flex-col">
+            <div class="p-6 border-b border-gray-200">
+                <div class="flex items-center space-x-3">
+                    <div id="headerLogo" class="w-10 h-10 bg-gradient-to-r from-blue-500 to-green-500 rounded-lg flex items-center justify-center">
+                        <span class="text-white font-bold text-lg">🏥</span>
+                    </div>
+                    <div>
+                        <h1 id="headerTitle" class="text-xl font-bold text-gray-800">Apotik Kuri Wamesa</h1>
+                        <p class="text-sm text-gray-500">Sistem Manajemen</p>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="p-4">
+                <ul class="space-y-2">
+                    <li>
+                        <button onclick="showSection('dashboard')" class="nav-btn w-full text-left px-4 py-3 rounded-lg bg-blue-100 text-blue-700 font-medium">
+                            📊 Dashboard
+                        </button>
+                    </li>
+                    <li>
+                        <button onclick="showSection('inventory')" class="nav-btn w-full text-left px-4 py-3 rounded-lg hover:bg-gray-100 text-gray-700">
+                            💊 Inventory Obat
+                        </button>
+                    </li>
+                    <li>
+                        <button onclick="showSection('transaction')" class="nav-btn w-full text-left px-4 py-3 rounded-lg hover:bg-gray-100 text-gray-700">
+                            🛒 Transaksi Penjualan
+                        </button>
+                    </li>
+                    <li>
+                        <button onclick="showSection('reports')" class="nav-btn w-full text-left px-4 py-3 rounded-lg hover:bg-gray-100 text-gray-700">
+                            📈 Laporan
+                        </button>
+                    </li>
+                    <li>
+                        <button onclick="showSection('customers')" class="nav-btn w-full text-left px-4 py-3 rounded-lg hover:bg-gray-100 text-gray-700">
+                            👥 Data Pelanggan
+                        </button>
+                    </li>
+                    <li>
+                        <button onclick="showSection('settings')" class="nav-btn w-full text-left px-4 py-3 rounded-lg hover:bg-gray-100 text-gray-700" id="settingsBtn">
+                            ⚙️ Pengaturan
+                        </button>
+                    </li>
+                </ul>
+                
+                <!-- User Info & Logout -->
+                <div class="mt-auto p-4 border-t border-gray-200">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-sm font-medium text-gray-800" id="currentUserName">Admin</p>
+                            <p class="text-xs text-gray-500" id="currentUserRole">Administrator</p>
+                        </div>
+                        <button onclick="logout()" class="text-red-600 hover:text-red-800 text-sm font-medium">
+                            Keluar
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </nav>
+
+        <!-- Main Content -->
+        <main class="flex-1 overflow-auto">
+            <!-- Dashboard Section -->
+            <div id="dashboard" class="section p-8">
+                <div class="mb-8">
+                    <h2 class="text-3xl font-bold text-gray-800 mb-2">Dashboard</h2>
+                    <p class="text-gray-600">Selamat datang di sistem manajemen Apotik Kuri Wamesa</p>
+                </div>
+
+                <!-- Stats Cards -->
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+                    <div class="bg-white rounded-xl shadow-md p-6 border-l-4 border-blue-500">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <p class="text-sm text-gray-600 mb-1">Total Obat</p>
+                                <p class="text-2xl font-bold text-gray-800" id="totalMedicines">0</p>
+                            </div>
+                            <div class="w-12 h-12 bg-blue-100 rounded-lg flex items-center justify-center">
+                                <span class="text-2xl">💊</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="bg-white rounded-xl shadow-md p-6 border-l-4 border-green-500">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <p class="text-sm text-gray-600 mb-1">Penjualan Hari Ini</p>
+                                <p class="text-2xl font-bold text-gray-800" id="todaySales">Rp 0</p>
+                            </div>
+                            <div class="w-12 h-12 bg-green-100 rounded-lg flex items-center justify-center">
+                                <span class="text-2xl">💰</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="bg-white rounded-xl shadow-md p-6 border-l-4 border-yellow-500">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <p class="text-sm text-gray-600 mb-1">Stok Menipis</p>
+                                <p class="text-2xl font-bold text-gray-800" id="lowStock">0</p>
+                            </div>
+                            <div class="w-12 h-12 bg-yellow-100 rounded-lg flex items-center justify-center">
+                                <span class="text-2xl">⚠️</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="bg-white rounded-xl shadow-md p-6 border-l-4 border-purple-500">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <p class="text-sm text-gray-600 mb-1">Total Pelanggan</p>
+                                <p class="text-2xl font-bold text-gray-800" id="totalCustomers">0</p>
+                            </div>
+                            <div class="w-12 h-12 bg-purple-100 rounded-lg flex items-center justify-center">
+                                <span class="text-2xl">👥</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                    <!-- Expiry Alert -->
+                    <div class="bg-white rounded-xl shadow-md p-6">
+                        <h3 class="text-xl font-semibold text-gray-800 mb-4 flex items-center">
+                            <span class="text-2xl mr-2">⚠️</span>
+                            Peringatan Obat Expired
+                        </h3>
+                        <div id="expiryAlerts" class="space-y-3">
+                            <p class="text-gray-500 text-center py-8">Semua obat masih aman</p>
+                        </div>
+                    </div>
+
+                    <!-- Recent Transactions -->
+                    <div class="bg-white rounded-xl shadow-md p-6">
+                        <h3 class="text-xl font-semibold text-gray-800 mb-4">Transaksi Terbaru</h3>
+                        <div id="recentTransactions" class="space-y-3">
+                            <p class="text-gray-500 text-center py-8">Belum ada transaksi hari ini</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Inventory Section -->
+            <div id="inventory" class="section hidden p-8">
+                <div class="mb-8 flex justify-between items-center">
+                    <div>
+                        <h2 class="text-3xl font-bold text-gray-800 mb-2">Inventory Obat</h2>
+                        <p class="text-gray-600">Kelola stok dan data obat</p>
+                    </div>
+                    <button onclick="showAddMedicineModal()" class="bg-blue-500 hover:bg-blue-600 text-white px-6 py-3 rounded-lg font-medium transition-colors">
+                        + Tambah Obat
+                    </button>
+                </div>
+
+                <!-- Search and Filter -->
+                <div class="bg-white rounded-xl shadow-md p-6 mb-6">
+                    <div class="flex flex-col md:flex-row gap-4">
+                        <div class="flex-1">
+                            <label for="searchMedicine" class="block text-sm font-medium text-gray-700 mb-2">Cari Obat</label>
+                            <input type="text" id="searchMedicine" placeholder="Nama obat atau kode..." class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                        </div>
+                        <div class="md:w-48">
+                            <label for="categoryFilter" class="block text-sm font-medium text-gray-700 mb-2">Kategori</label>
+                            <select id="categoryFilter" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                                <option value="">Semua Kategori</option>
+                                <option value="Tablet">Tablet</option>
+                                <option value="Sirup">Sirup</option>
+                                <option value="Kapsul">Kapsul</option>
+                                <option value="Salep">Salep</option>
+                                <option value="Tetes">Tetes</option>
+                                <option value="Herbal">Herbal</option>
+                                <option value="Injeksi">Injeksi</option>
+                                <option value="Suplemen">Suplemen</option>
+                                <option value="Vitamin">Vitamin</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Medicine List -->
+                <div class="bg-white rounded-xl shadow-md overflow-hidden">
+                    <div class="overflow-x-auto">
+                        <table class="w-full">
+                            <thead class="bg-gray-50">
+                                <tr>
+                                    <th class="px-6 py-4 text-left text-sm font-medium text-gray-500">Kode</th>
+                                    <th class="px-6 py-4 text-left text-sm font-medium text-gray-500">Nama Obat</th>
+                                    <th class="px-6 py-4 text-left text-sm font-medium text-gray-500">Kategori</th>
+                                    <th class="px-6 py-4 text-left text-sm font-medium text-gray-500">Stok</th>
+                                    <th class="px-6 py-4 text-left text-sm font-medium text-gray-500">Harga</th>
+                                    <th class="px-6 py-4 text-left text-sm font-medium text-gray-500">Expired</th>
+                                    <th class="px-6 py-4 text-left text-sm font-medium text-gray-500">Aksi</th>
+                                </tr>
+                            </thead>
+                            <tbody id="medicineList" class="divide-y divide-gray-200">
+                                <tr>
+                                    <td colspan="7" class="px-6 py-8 text-center text-gray-500">Belum ada data obat</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Transaction Section -->
+            <div id="transaction" class="section hidden p-8">
+                <div class="mb-8">
+                    <h2 class="text-3xl font-bold text-gray-800 mb-2">Transaksi Penjualan</h2>
+                    <p class="text-gray-600">Proses penjualan obat</p>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                    <!-- Cart Section -->
+                    <div class="lg:col-span-2">
+                        <div class="bg-white rounded-xl shadow-md p-6 mb-6">
+                            <h3 class="text-xl font-semibold text-gray-800 mb-4">Pilih Obat</h3>
+                            <div class="flex gap-4 mb-4">
+                                <input type="text" id="medicineSearch" placeholder="Cari obat..." class="flex-1 px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                                <button onclick="searchMedicineForSale()" class="bg-blue-500 hover:bg-blue-600 text-white px-6 py-2 rounded-lg font-medium transition-colors">
+                                    Cari
+                                </button>
+                            </div>
+                            <div id="medicineSearchResults" class="space-y-2 max-h-60 overflow-y-auto">
+                                <p class="text-gray-500 text-center py-4">Ketik nama obat untuk mencari</p>
+                            </div>
+                        </div>
+
+                        <!-- Cart Items -->
+                        <div class="bg-white rounded-xl shadow-md p-6">
+                            <h3 class="text-xl font-semibold text-gray-800 mb-4">Keranjang Belanja</h3>
+                            <div id="cartItems" class="space-y-3">
+                                <p class="text-gray-500 text-center py-8">Keranjang masih kosong</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Summary Section -->
+                    <div class="lg:col-span-1">
+                        <div class="bg-white rounded-xl shadow-md p-6 sticky top-8">
+                            <h3 class="text-xl font-semibold text-gray-800 mb-4">Ringkasan Transaksi</h3>
+                            
+                            <div class="space-y-4 mb-6">
+                                <div>
+                                    <label for="customerName" class="block text-sm font-medium text-gray-700 mb-2">Nama Pelanggan <span class="text-gray-400">(Opsional)</span></label>
+                                    <input type="text" id="customerName" placeholder="Nama pelanggan (kosongkan untuk umum)..." class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                                </div>
+                                <div>
+                                    <label for="customerPhone" class="block text-sm font-medium text-gray-700 mb-2">No. Telepon <span class="text-gray-400">(Opsional)</span></label>
+                                    <input type="tel" id="customerPhone" placeholder="08xxxxxxxxxx (opsional)" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                                </div>
+                            </div>
+
+                            <div class="border-t border-gray-200 pt-4 space-y-2">
+                                <div class="flex justify-between">
+                                    <span class="text-gray-600">Subtotal:</span>
+                                    <span id="subtotal" class="font-medium">Rp 0</span>
+                                </div>
+                                <div class="flex justify-between">
+                                    <span class="text-gray-600">Diskon:</span>
+                                    <span id="discount" class="font-medium">Rp 0</span>
+                                </div>
+                                <div class="flex justify-between text-lg font-bold border-t border-gray-200 pt-2">
+                                    <span>Total:</span>
+                                    <span id="total" class="text-blue-600">Rp 0</span>
+                                </div>
+                            </div>
+
+                            <div class="mt-6 space-y-3">
+                                <button onclick="processTransaction()" id="processBtn" class="w-full bg-green-500 hover:bg-green-600 text-white py-3 rounded-lg font-medium transition-colors disabled:bg-gray-300" disabled>
+                                    Proses Transaksi
+                                </button>
+                                <button onclick="printReceipt()" id="printBtn" class="w-full bg-blue-500 hover:bg-blue-600 text-white py-2 rounded-lg font-medium transition-colors hidden">
+                                    🖨️ Cetak Struk
+                                </button>
+                                <button onclick="clearCart()" class="w-full bg-gray-500 hover:bg-gray-600 text-white py-2 rounded-lg font-medium transition-colors">
+                                    Bersihkan Keranjang
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Reports Section -->
+            <div id="reports" class="section hidden p-8">
+                <div class="mb-8">
+                    <h2 class="text-3xl font-bold text-gray-800 mb-2">Laporan</h2>
+                    <p class="text-gray-600">Analisis penjualan dan inventory</p>
+                </div>
+
+                <!-- Report Filters -->
+                <div class="bg-white rounded-xl shadow-md p-6 mb-6">
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                        <div>
+                            <label for="reportType" class="block text-sm font-medium text-gray-700 mb-2">Jenis Laporan</label>
+                            <select id="reportType" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                                <option value="sales">Laporan Penjualan</option>
+                                <option value="inventory">Laporan Inventory</option>
+                                <option value="customers">Laporan Pelanggan</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label for="dateFrom" class="block text-sm font-medium text-gray-700 mb-2">Dari Tanggal</label>
+                            <input type="date" id="dateFrom" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                        </div>
+                        <div>
+                            <label for="dateTo" class="block text-sm font-medium text-gray-700 mb-2">Sampai Tanggal</label>
+                            <input type="date" id="dateTo" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                        </div>
+                    </div>
+                    <div class="mt-4">
+                        <button onclick="generateReport()" class="bg-blue-500 hover:bg-blue-600 text-white px-6 py-2 rounded-lg font-medium transition-colors">
+                            Generate Laporan
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Report Results -->
+                <div id="reportResults" class="bg-white rounded-xl shadow-md p-6">
+                    <p class="text-gray-500 text-center py-8">Pilih jenis laporan dan klik "Generate Laporan"</p>
+                </div>
+            </div>
+
+            <!-- Settings Section -->
+            <div id="settings" class="section hidden p-8">
+                <div class="mb-8">
+                    <h2 class="text-3xl font-bold text-gray-800 mb-2">Pengaturan Sistem</h2>
+                    <p class="text-gray-600">Konfigurasi apotik dan sistem</p>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                    <!-- Logo Settings -->
+                    <div class="bg-white rounded-xl shadow-md p-6">
+                        <h3 class="text-xl font-semibold text-gray-800 mb-4 flex items-center">
+                            <span class="text-2xl mr-2">🏥</span>
+                            Logo & Identitas Apotik
+                        </h3>
+                        
+                        <div class="space-y-4">
+                            <div>
+                                <label for="pharmacyName" class="block text-sm font-medium text-gray-700 mb-2">Nama Apotik</label>
+                                <input type="text" id="pharmacyName" value="APOTIK KURI WAMESA" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                            </div>
+                            
+                            <div>
+                                <label for="pharmacyAddress" class="block text-sm font-medium text-gray-700 mb-2">Alamat</label>
+                                <input type="text" id="pharmacyAddress" value="Jl. Raya Wamesa No. 123" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                            </div>
+                            
+                            <div>
+                                <label for="pharmacyPhone" class="block text-sm font-medium text-gray-700 mb-2">Telepon</label>
+                                <input type="text" id="pharmacyPhone" value="(0967) 123-4567" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                            </div>
+                            
+                            <div>
+                                <label for="logoUpload" class="block text-sm font-medium text-gray-700 mb-2">Logo Apotik</label>
+                                <div class="flex items-center space-x-4">
+                                    <div id="logoPreview" class="w-16 h-16 bg-gradient-to-r from-blue-500 to-green-500 rounded-lg flex items-center justify-center">
+                                        <span class="text-white font-bold text-lg">🏥</span>
+                                    </div>
+                                    <div class="flex-1">
+                                        <input type="file" id="logoUpload" accept="image/*" class="hidden">
+                                        <button onclick="document.getElementById('logoUpload').click()" class="bg-blue-500 hover:bg-blue-600 text-white px-4 py-2 rounded-lg font-medium transition-colors">
+                                            Pilih Logo
+                                        </button>
+                                        <p class="text-xs text-gray-500 mt-1">Format: JPG, PNG (Max: 2MB)</p>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <button onclick="savePharmacySettings()" class="w-full bg-green-500 hover:bg-green-600 text-white py-2 rounded-lg font-medium transition-colors">
+                                Simpan Pengaturan
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- User Management -->
+                    <div class="bg-white rounded-xl shadow-md p-6" id="userManagementSection">
+                        <h3 class="text-xl font-semibold text-gray-800 mb-4 flex items-center">
+                            <span class="text-2xl mr-2">👥</span>
+                            Manajemen Pengguna
+                        </h3>
+                        
+                        <div class="space-y-4">
+                            <button onclick="showAddUserModal()" class="w-full bg-blue-500 hover:bg-blue-600 text-white py-2 rounded-lg font-medium transition-colors">
+                                + Tambah Pengguna
+                            </button>
+                            
+                            <div class="space-y-2" id="userList">
+                                <!-- User list will be populated here -->
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Permission Management -->
+                    <div class="bg-white rounded-xl shadow-md p-6">
+                        <h3 class="text-xl font-semibold text-gray-800 mb-4 flex items-center">
+                            <span class="text-2xl mr-2">🔐</span>
+                            Pengaturan Akses Menu
+                        </h3>
+                        
+                        <div class="space-y-4">
+                            <div>
+                                <label for="permissionUser" class="block text-sm font-medium text-gray-700 mb-2">Pilih Pengguna</label>
+                                <select id="permissionUser" onchange="loadUserPermissions()" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                                    <option value="">Pilih Pengguna</option>
+                                </select>
+                            </div>
+                            
+                            <div id="permissionSettings" class="hidden">
+                                <h4 class="font-medium text-gray-800 mb-3">Akses Menu Navigasi</h4>
+                                <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                                    <label class="flex items-center">
+                                        <input type="checkbox" id="perm_dashboard" class="mr-2">
+                                        <span class="text-sm text-gray-700">📊 Dashboard</span>
+                                    </label>
+                                    <label class="flex items-center">
+                                        <input type="checkbox" id="perm_inventory" class="mr-2">
+                                        <span class="text-sm text-gray-700">💊 Inventory Obat</span>
+                                    </label>
+                                    <label class="flex items-center">
+                                        <input type="checkbox" id="perm_transaction" class="mr-2">
+                                        <span class="text-sm text-gray-700">🛒 Transaksi Penjualan</span>
+                                    </label>
+                                    <label class="flex items-center">
+                                        <input type="checkbox" id="perm_reports" class="mr-2">
+                                        <span class="text-sm text-gray-700">📈 Laporan</span>
+                                    </label>
+                                    <label class="flex items-center">
+                                        <input type="checkbox" id="perm_customers" class="mr-2">
+                                        <span class="text-sm text-gray-700">👥 Data Pelanggan</span>
+                                    </label>
+                                    <label class="flex items-center">
+                                        <input type="checkbox" id="perm_settings" class="mr-2">
+                                        <span class="text-sm text-gray-700">⚙️ Pengaturan</span>
+                                    </label>
+                                </div>
+                                
+                                <h4 class="font-medium text-gray-800 mb-3 mt-4">Akses Fitur Detail</h4>
+                                <div class="space-y-3">
+                                    <div class="bg-gray-50 p-3 rounded-lg">
+                                        <h5 class="font-medium text-gray-700 mb-2">Inventory Obat</h5>
+                                        <div class="grid grid-cols-1 md:grid-cols-3 gap-2">
+                                            <label class="flex items-center">
+                                                <input type="checkbox" id="perm_inventory_add" class="mr-2">
+                                                <span class="text-sm text-gray-600">Tambah Obat</span>
+                                            </label>
+                                            <label class="flex items-center">
+                                                <input type="checkbox" id="perm_inventory_edit" class="mr-2">
+                                                <span class="text-sm text-gray-600">Edit Obat</span>
+                                            </label>
+                                            <label class="flex items-center">
+                                                <input type="checkbox" id="perm_inventory_delete" class="mr-2">
+                                                <span class="text-sm text-gray-600">Hapus Obat</span>
+                                            </label>
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="bg-gray-50 p-3 rounded-lg">
+                                        <h5 class="font-medium text-gray-700 mb-2">Data Pelanggan</h5>
+                                        <div class="grid grid-cols-1 md:grid-cols-3 gap-2">
+                                            <label class="flex items-center">
+                                                <input type="checkbox" id="perm_customers_add" class="mr-2">
+                                                <span class="text-sm text-gray-600">Tambah Pelanggan</span>
+                                            </label>
+                                            <label class="flex items-center">
+                                                <input type="checkbox" id="perm_customers_edit" class="mr-2">
+                                                <span class="text-sm text-gray-600">Edit Pelanggan</span>
+                                            </label>
+                                            <label class="flex items-center">
+                                                <input type="checkbox" id="perm_customers_delete" class="mr-2">
+                                                <span class="text-sm text-gray-600">Hapus Pelanggan</span>
+                                            </label>
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <button onclick="saveUserPermissions()" class="w-full bg-green-500 hover:bg-green-600 text-white py-2 rounded-lg font-medium transition-colors mt-4">
+                                    Simpan Pengaturan Akses
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- System Settings -->
+                    <div class="bg-white rounded-xl shadow-md p-6">
+                        <h3 class="text-xl font-semibold text-gray-800 mb-4 flex items-center">
+                            <span class="text-2xl mr-2">⚙️</span>
+                            Pengaturan Sistem
+                        </h3>
+                        
+                        <div class="space-y-4">
+                            <div>
+                                <label class="flex items-center">
+                                    <input type="checkbox" id="autoBackup" checked class="mr-2">
+                                    <span class="text-sm text-gray-700">Backup otomatis harian</span>
+                                </label>
+                            </div>
+                            
+                            <div>
+                                <label class="flex items-center">
+                                    <input type="checkbox" id="lowStockAlert" checked class="mr-2">
+                                    <span class="text-sm text-gray-700">Peringatan stok menipis</span>
+                                </label>
+                            </div>
+                            
+                            <div>
+                                <label for="lowStockThreshold" class="block text-sm font-medium text-gray-700 mb-2">Batas Stok Menipis</label>
+                                <input type="number" id="lowStockThreshold" value="10" min="1" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                            </div>
+                            
+                            <button onclick="saveSystemSettings()" class="w-full bg-green-500 hover:bg-green-600 text-white py-2 rounded-lg font-medium transition-colors">
+                                Simpan Pengaturan
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Backup & Restore -->
+                    <div class="bg-white rounded-xl shadow-md p-6">
+                        <h3 class="text-xl font-semibold text-gray-800 mb-4 flex items-center">
+                            <span class="text-2xl mr-2">💾</span>
+                            Backup & Restore
+                        </h3>
+                        
+                        <div class="space-y-4">
+                            <button onclick="createBackup()" class="w-full bg-blue-500 hover:bg-blue-600 text-white py-2 rounded-lg font-medium transition-colors">
+                                📥 Buat Backup
+                            </button>
+                            
+                            <div>
+                                <input type="file" id="restoreFile" accept=".json" class="hidden">
+                                <button onclick="document.getElementById('restoreFile').click()" class="w-full bg-orange-500 hover:bg-orange-600 text-white py-2 rounded-lg font-medium transition-colors">
+                                    📤 Restore Data
+                                </button>
+                            </div>
+                            
+                            <div class="text-xs text-gray-500">
+                                <p>• Backup akan menyimpan semua data obat, pelanggan, dan transaksi</p>
+                                <p>• Restore akan mengganti semua data yang ada</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Customers Section -->
+            <div id="customers" class="section hidden p-8">
+                <div class="mb-8 flex justify-between items-center">
+                    <div>
+                        <h2 class="text-3xl font-bold text-gray-800 mb-2">Data Pelanggan</h2>
+                        <p class="text-gray-600">Kelola informasi pelanggan</p>
+                    </div>
+                    <button onclick="showAddCustomerModal()" class="bg-blue-500 hover:bg-blue-600 text-white px-6 py-3 rounded-lg font-medium transition-colors">
+                        + Tambah Pelanggan
+                    </button>
+                </div>
+
+                <!-- Customer List -->
+                <div class="bg-white rounded-xl shadow-md overflow-hidden">
+                    <div class="overflow-x-auto">
+                        <table class="w-full">
+                            <thead class="bg-gray-50">
+                                <tr>
+                                    <th class="px-6 py-4 text-left text-sm font-medium text-gray-500">ID</th>
+                                    <th class="px-6 py-4 text-left text-sm font-medium text-gray-500">Nama</th>
+                                    <th class="px-6 py-4 text-left text-sm font-medium text-gray-500">Telepon</th>
+                                    <th class="px-6 py-4 text-left text-sm font-medium text-gray-500">Total Transaksi</th>
+                                    <th class="px-6 py-4 text-left text-sm font-medium text-gray-500">Terakhir Beli</th>
+                                    <th class="px-6 py-4 text-left text-sm font-medium text-gray-500">Aksi</th>
+                                </tr>
+                            </thead>
+                            <tbody id="customerList" class="divide-y divide-gray-200">
+                                <tr>
+                                    <td colspan="6" class="px-6 py-8 text-center text-gray-500">Belum ada data pelanggan</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Add Medicine Modal -->
+    <div id="addMedicineModal" class="fixed inset-0 bg-black bg-opacity-50 hidden items-center justify-center z-50">
+        <div class="bg-white rounded-xl shadow-xl p-6 w-full max-w-md mx-4">
+            <h3 class="text-xl font-semibold text-gray-800 mb-4">Tambah Obat Baru</h3>
+            <form id="addMedicineForm" class="space-y-4">
+                <div>
+                    <label for="medicineCode" class="block text-sm font-medium text-gray-700 mb-2">Kode Obat</label>
+                    <input type="text" id="medicineCode" required class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                </div>
+                <div>
+                    <label for="medicineName" class="block text-sm font-medium text-gray-700 mb-2">Nama Obat</label>
+                    <input type="text" id="medicineName" required class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                </div>
+                <div>
+                    <label for="medicineCategory" class="block text-sm font-medium text-gray-700 mb-2">Kategori</label>
+                    <select id="medicineCategory" required class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                        <option value="">Pilih Kategori</option>
+                        <option value="Tablet">Tablet</option>
+                        <option value="Sirup">Sirup</option>
+                        <option value="Kapsul">Kapsul</option>
+                        <option value="Salep">Salep</option>
+                        <option value="Tetes">Tetes</option>
+                        <option value="Herbal">Herbal</option>
+                        <option value="Injeksi">Injeksi</option>
+                        <option value="Suplemen">Suplemen</option>
+                        <option value="Vitamin">Vitamin</option>
+                    </select>
+                </div>
+                <div>
+                    <label for="medicineStock" class="block text-sm font-medium text-gray-700 mb-2">Stok</label>
+                    <input type="number" id="medicineStock" required min="0" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                </div>
+                <div>
+                    <label for="medicinePrice" class="block text-sm font-medium text-gray-700 mb-2">Harga (Rp)</label>
+                    <input type="number" id="medicinePrice" required min="0" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                </div>
+                <div>
+                    <label for="medicineExpiry" class="block text-sm font-medium text-gray-700 mb-2">Tanggal Expired</label>
+                    <input type="date" id="medicineExpiry" required class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                </div>
+                <div class="flex gap-3 pt-4">
+                    <button type="submit" class="flex-1 bg-blue-500 hover:bg-blue-600 text-white py-2 rounded-lg font-medium transition-colors">
+                        Simpan
+                    </button>
+                    <button type="button" onclick="hideAddMedicineModal()" class="flex-1 bg-gray-500 hover:bg-gray-600 text-white py-2 rounded-lg font-medium transition-colors">
+                        Batal
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Receipt Modal -->
+    <div id="receiptModal" class="fixed inset-0 bg-black bg-opacity-50 hidden items-center justify-center z-50">
+        <div class="bg-white rounded-xl shadow-xl w-full max-w-md mx-4 max-h-[90vh] overflow-y-auto">
+            <div class="p-6">
+                <div class="flex justify-between items-center mb-4">
+                    <h3 class="text-xl font-semibold text-gray-800">Struk Transaksi</h3>
+                    <button onclick="hideReceiptModal()" class="text-gray-500 hover:text-gray-700">✕</button>
+                </div>
+                
+                <div id="receiptContent" class="bg-white p-4 border border-gray-200 rounded-lg font-mono text-sm">
+                    <!-- Receipt content will be generated here -->
+                </div>
+                
+                <div class="flex gap-3 mt-6">
+                    <button onclick="printReceiptContent()" class="flex-1 bg-blue-500 hover:bg-blue-600 text-white py-2 rounded-lg font-medium transition-colors">
+                        🖨️ Cetak
+                    </button>
+                    <button onclick="hideReceiptModal()" class="flex-1 bg-gray-500 hover:bg-gray-600 text-white py-2 rounded-lg font-medium transition-colors">
+                        Tutup
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Login Modal -->
+    <div id="loginModal" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+        <div class="bg-white rounded-xl shadow-xl p-8 w-full max-w-md mx-4">
+            <div class="text-center mb-6">
+                <div id="loginLogo" class="w-16 h-16 bg-gradient-to-r from-blue-500 to-green-500 rounded-lg flex items-center justify-center mx-auto mb-4">
+                    <span class="text-white font-bold text-2xl">🏥</span>
+                </div>
+                <h2 id="loginTitle" class="text-2xl font-bold text-gray-800">Apotik Kuri Wamesa</h2>
+                <p class="text-gray-600">Silakan login untuk melanjutkan</p>
+            </div>
+            
+            <form id="loginForm" class="space-y-4">
+                <div>
+                    <label for="loginUsername" class="block text-sm font-medium text-gray-700 mb-2">Username</label>
+                    <input type="text" id="loginUsername" required class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                </div>
+                <div>
+                    <label for="loginPassword" class="block text-sm font-medium text-gray-700 mb-2">Password</label>
+                    <input type="password" id="loginPassword" required class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                </div>
+                <button type="submit" class="w-full bg-blue-500 hover:bg-blue-600 text-white py-3 rounded-lg font-medium transition-colors">
+                    Login
+                </button>
+            </form>
+            
+
+        </div>
+    </div>
+
+    <!-- Add User Modal -->
+    <div id="addUserModal" class="fixed inset-0 bg-black bg-opacity-50 hidden items-center justify-center z-50">
+        <div class="bg-white rounded-xl shadow-xl p-6 w-full max-w-md mx-4">
+            <h3 class="text-xl font-semibold text-gray-800 mb-4">Tambah Pengguna Baru</h3>
+            <form id="addUserForm" class="space-y-4">
+                <div>
+                    <label for="newUserName" class="block text-sm font-medium text-gray-700 mb-2">Nama Lengkap</label>
+                    <input type="text" id="newUserName" required class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                </div>
+                <div>
+                    <label for="newUsername" class="block text-sm font-medium text-gray-700 mb-2">Username</label>
+                    <input type="text" id="newUsername" required class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                </div>
+                <div>
+                    <label for="newUserPassword" class="block text-sm font-medium text-gray-700 mb-2">Password</label>
+                    <input type="password" id="newUserPassword" required class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                </div>
+                <div>
+                    <label for="newUserRole" class="block text-sm font-medium text-gray-700 mb-2">Role</label>
+                    <select id="newUserRole" required class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                        <option value="">Pilih Role</option>
+                        <option value="admin">Administrator</option>
+                        <option value="karyawan">Karyawan</option>
+                    </select>
+                </div>
+                <div class="flex gap-3 pt-4">
+                    <button type="submit" class="flex-1 bg-blue-500 hover:bg-blue-600 text-white py-2 rounded-lg font-medium transition-colors">
+                        Simpan
+                    </button>
+                    <button type="button" onclick="hideAddUserModal()" class="flex-1 bg-gray-500 hover:bg-gray-600 text-white py-2 rounded-lg font-medium transition-colors">
+                        Batal
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Edit Medicine Modal -->
+    <div id="editMedicineModal" class="fixed inset-0 bg-black bg-opacity-50 hidden items-center justify-center z-50">
+        <div class="bg-white rounded-xl shadow-xl p-6 w-full max-w-md mx-4">
+            <h3 class="text-xl font-semibold text-gray-800 mb-4">Edit Obat</h3>
+            <form id="editMedicineForm" class="space-y-4">
+                <input type="hidden" id="editMedicineId">
+                <div>
+                    <label for="editMedicineCode" class="block text-sm font-medium text-gray-700 mb-2">Kode Obat</label>
+                    <input type="text" id="editMedicineCode" required class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                </div>
+                <div>
+                    <label for="editMedicineName" class="block text-sm font-medium text-gray-700 mb-2">Nama Obat</label>
+                    <input type="text" id="editMedicineName" required class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                </div>
+                <div>
+                    <label for="editMedicineCategory" class="block text-sm font-medium text-gray-700 mb-2">Kategori</label>
+                    <select id="editMedicineCategory" required class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                        <option value="">Pilih Kategori</option>
+                        <option value="Tablet">Tablet</option>
+                        <option value="Sirup">Sirup</option>
+                        <option value="Kapsul">Kapsul</option>
+                        <option value="Salep">Salep</option>
+                        <option value="Tetes">Tetes</option>
+                        <option value="Herbal">Herbal</option>
+                        <option value="Injeksi">Injeksi</option>
+                        <option value="Suplemen">Suplemen</option>
+                        <option value="Vitamin">Vitamin</option>
+                    </select>
+                </div>
+                <div>
+                    <label for="editMedicineStock" class="block text-sm font-medium text-gray-700 mb-2">Stok</label>
+                    <input type="number" id="editMedicineStock" required min="0" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                </div>
+                <div>
+                    <label for="editMedicinePrice" class="block text-sm font-medium text-gray-700 mb-2">Harga (Rp)</label>
+                    <input type="number" id="editMedicinePrice" required min="0" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                </div>
+                <div>
+                    <label for="editMedicineExpiry" class="block text-sm font-medium text-gray-700 mb-2">Tanggal Expired</label>
+                    <input type="date" id="editMedicineExpiry" required class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                </div>
+                <div class="flex gap-3 pt-4">
+                    <button type="submit" class="flex-1 bg-green-500 hover:bg-green-600 text-white py-2 rounded-lg font-medium transition-colors">
+                        Update
+                    </button>
+                    <button type="button" onclick="hideEditMedicineModal()" class="flex-1 bg-gray-500 hover:bg-gray-600 text-white py-2 rounded-lg font-medium transition-colors">
+                        Batal
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Edit User Modal -->
+    <div id="editUserModal" class="fixed inset-0 bg-black bg-opacity-50 hidden items-center justify-center z-50">
+        <div class="bg-white rounded-xl shadow-xl p-6 w-full max-w-md mx-4">
+            <h3 class="text-xl font-semibold text-gray-800 mb-4">Edit Pengguna</h3>
+            <form id="editUserForm" class="space-y-4">
+                <input type="hidden" id="editUserId">
+                <div>
+                    <label for="editUserName" class="block text-sm font-medium text-gray-700 mb-2">Nama Lengkap</label>
+                    <input type="text" id="editUserName" required class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                </div>
+                <div>
+                    <label for="editUsername" class="block text-sm font-medium text-gray-700 mb-2">Username</label>
+                    <input type="text" id="editUsername" required class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                </div>
+                <div>
+                    <label for="editUserPassword" class="block text-sm font-medium text-gray-700 mb-2">Password Baru <span class="text-gray-400">(Kosongkan jika tidak diubah)</span></label>
+                    <input type="password" id="editUserPassword" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                </div>
+                <div>
+                    <label for="editUserRole" class="block text-sm font-medium text-gray-700 mb-2">Role</label>
+                    <select id="editUserRole" required class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                        <option value="">Pilih Role</option>
+                        <option value="admin">Administrator</option>
+                        <option value="karyawan">Karyawan</option>
+                    </select>
+                </div>
+                <div class="flex gap-3 pt-4">
+                    <button type="submit" class="flex-1 bg-green-500 hover:bg-green-600 text-white py-2 rounded-lg font-medium transition-colors">
+                        Update
+                    </button>
+                    <button type="button" onclick="hideEditUserModal()" class="flex-1 bg-gray-500 hover:bg-gray-600 text-white py-2 rounded-lg font-medium transition-colors">
+                        Batal
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Add Customer Modal -->
+    <div id="addCustomerModal" class="fixed inset-0 bg-black bg-opacity-50 hidden items-center justify-center z-50">
+        <div class="bg-white rounded-xl shadow-xl p-6 w-full max-w-md mx-4">
+            <h3 class="text-xl font-semibold text-gray-800 mb-4">Tambah Pelanggan Baru</h3>
+            <form id="addCustomerForm" class="space-y-4">
+                <div>
+                    <label for="newCustomerName" class="block text-sm font-medium text-gray-700 mb-2">Nama Lengkap</label>
+                    <input type="text" id="newCustomerName" required class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                </div>
+                <div>
+                    <label for="newCustomerPhone" class="block text-sm font-medium text-gray-700 mb-2">No. Telepon</label>
+                    <input type="tel" id="newCustomerPhone" required class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                </div>
+                <div>
+                    <label for="newCustomerAddress" class="block text-sm font-medium text-gray-700 mb-2">Alamat</label>
+                    <textarea id="newCustomerAddress" rows="3" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"></textarea>
+                </div>
+                <div class="flex gap-3 pt-4">
+                    <button type="submit" class="flex-1 bg-blue-500 hover:bg-blue-600 text-white py-2 rounded-lg font-medium transition-colors">
+                        Simpan
+                    </button>
+                    <button type="button" onclick="hideAddCustomerModal()" class="flex-1 bg-gray-500 hover:bg-gray-600 text-white py-2 rounded-lg font-medium transition-colors">
+                        Batal
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        // Data Storage
+        let medicines = [];
+        let customers = [];
+        let transactions = [];
+        let cart = [];
+        let lastTransaction = null;
+        let users = [];
+        let currentUser = null;
+        let pharmacySettings = {
+            name: 'APOTIK KURI WAMESA',
+            address: 'Jl. Raya Wamesa No. 123',
+            phone: '(0967) 123-4567',
+            logo: null
+        };
+
+        // Initialize app
+        document.addEventListener('DOMContentLoaded', function() {
+            loadSampleData();
+            initializeUsers();
+            loadPharmacySettings();
+            checkLoginStatus();
+            
+            // Add event listeners
+            document.getElementById('loginForm').addEventListener('submit', handleLogin);
+            document.getElementById('addUserForm').addEventListener('submit', addUser);
+            document.getElementById('editUserForm').addEventListener('submit', updateUser);
+            document.getElementById('editMedicineForm').addEventListener('submit', updateMedicine);
+            document.getElementById('logoUpload').addEventListener('change', handleLogoUpload);
+            document.getElementById('restoreFile').addEventListener('change', handleRestore);
+            document.getElementById('searchMedicine').addEventListener('input', filterMedicines);
+            document.getElementById('categoryFilter').addEventListener('change', filterMedicines);
+            document.getElementById('medicineSearch').addEventListener('input', searchMedicineForSale);
+            document.getElementById('addMedicineForm').addEventListener('submit', addMedicine);
+            document.getElementById('addCustomerForm').addEventListener('submit', addCustomer);
+        });
+
+        // User Management & Authentication
+        let userPermissions = {};
+        
+        function initializeUsers() {
+            users = [
+                {
+                    id: 1,
+                    name: 'Administrator',
+                    username: 'admin',
+                    password: 'admin123',
+                    role: 'admin',
+                    active: true,
+                    createdAt: '2024-01-01'
+                },
+                {
+                    id: 2,
+                    name: 'Karyawan Apotik',
+                    username: 'karyawan',
+                    password: 'karyawan123',
+                    role: 'karyawan',
+                    active: true,
+                    createdAt: '2024-01-01'
+                }
+            ];
+            
+            // Initialize default permissions
+            initializePermissions();
+        }
+        
+        function initializePermissions() {
+            // Load saved permissions or set defaults
+            const savedPermissions = localStorage.getItem('userPermissions');
+            if (savedPermissions) {
+                userPermissions = JSON.parse(savedPermissions);
+            } else {
+                // Default permissions for each user
+                userPermissions = {
+                    1: { // Admin - full access
+                        dashboard: true,
+                        inventory: true,
+                        inventory_add: true,
+                        inventory_edit: true,
+                        inventory_delete: true,
+                        transaction: true,
+                        reports: true,
+                        customers: true,
+                        customers_add: true,
+                        customers_edit: true,
+                        customers_delete: true,
+                        settings: true
+                    },
+                    2: { // Karyawan - limited access
+                        dashboard: true,
+                        inventory: true,
+                        inventory_add: false,
+                        inventory_edit: true,
+                        inventory_delete: false,
+                        transaction: true,
+                        reports: false,
+                        customers: true,
+                        customers_add: true,
+                        customers_edit: true,
+                        customers_delete: false,
+                        settings: false
+                    }
+                };
+                savePermissions();
+            }
+        }
+        
+        function getUserPermissions(userId) {
+            return userPermissions[userId] || {};
+        }
+        
+        function savePermissions() {
+            localStorage.setItem('userPermissions', JSON.stringify(userPermissions));
+        }
+
+        function checkLoginStatus() {
+            const savedUser = localStorage.getItem('currentUser');
+            if (savedUser) {
+                currentUser = JSON.parse(savedUser);
+                showMainApp();
+                updateUserInfo();
+                applyRoleRestrictions();
+            } else {
+                showLoginModal();
+                // Update login page logo and title
+                updateHeaderLogo();
+            }
+        }
+
+        function handleLogin(event) {
+            event.preventDefault();
+            
+            const username = document.getElementById('loginUsername').value;
+            const password = document.getElementById('loginPassword').value;
+            
+            const user = users.find(u => u.username === username && u.password === password && u.active);
+            
+            if (user) {
+                currentUser = user;
+                localStorage.setItem('currentUser', JSON.stringify(user));
+                hideLoginModal();
+                showMainApp();
+                updateUserInfo();
+                applyRoleRestrictions();
+                showNotification(`Selamat datang, ${user.name}!`, 'success');
+                
+                // Initialize data after login
+                updateDashboard();
+                renderMedicineList();
+                renderCustomerList();
+                renderUserList();
+                updateHeaderLogo();
+                
+                // Set default dates for reports
+                const today = new Date();
+                const firstDay = new Date(today.getFullYear(), today.getMonth(), 1);
+                document.getElementById('dateFrom').value = firstDay.toISOString().split('T')[0];
+                document.getElementById('dateTo').value = today.toISOString().split('T')[0];
+            } else {
+                showNotification('Username atau password salah!', 'error');
+            }
+        }
+
+        function showLoginModal() {
+            document.getElementById('loginModal').classList.remove('hidden');
+            document.getElementById('loginModal').classList.add('flex');
+            document.querySelector('nav').style.display = 'none';
+            document.querySelector('main').style.display = 'none';
+        }
+
+        function hideLoginModal() {
+            document.getElementById('loginModal').classList.add('hidden');
+            document.getElementById('loginModal').classList.remove('flex');
+            document.getElementById('loginForm').reset();
+        }
+
+        function showMainApp() {
+            document.querySelector('nav').style.display = 'block';
+            document.querySelector('main').style.display = 'block';
+        }
+
+        function updateUserInfo() {
+            if (currentUser) {
+                document.getElementById('currentUserName').textContent = currentUser.name;
+                document.getElementById('currentUserRole').textContent = 
+                    currentUser.role === 'admin' ? 'Administrator' : 'Karyawan';
+            }
+        }
+
+        function applyRoleRestrictions() {
+            if (!currentUser) return;
+            
+            // Get user permissions
+            const userPermissions = getUserPermissions(currentUser.id);
+            
+            // Apply menu visibility based on permissions
+            const menuItems = [
+                { id: 'dashboard', permission: 'dashboard' },
+                { id: 'inventory', permission: 'inventory' },
+                { id: 'transaction', permission: 'transaction' },
+                { id: 'reports', permission: 'reports' },
+                { id: 'customers', permission: 'customers' },
+                { id: 'settings', permission: 'settings' }
+            ];
+            
+            menuItems.forEach(menu => {
+                const menuBtn = document.querySelector(`[onclick="showSection('${menu.id}')"]`);
+                if (menuBtn) {
+                    if (userPermissions[menu.permission]) {
+                        menuBtn.style.display = 'block';
+                    } else {
+                        menuBtn.style.display = 'none';
+                    }
+                }
+            });
+            
+            // Apply feature-level restrictions
+            if (currentUser.role === 'karyawan') {
+                // Hide delete buttons in inventory if no delete permission
+                if (!userPermissions.inventory_delete) {
+                    document.querySelectorAll('[onclick*="deleteMedicine"]').forEach(btn => {
+                        btn.style.display = 'none';
+                    });
+                }
+                
+                // Hide add medicine button if no add permission
+                if (!userPermissions.inventory_add) {
+                    const addMedicineBtn = document.querySelector('[onclick="showAddMedicineModal()"]');
+                    if (addMedicineBtn) addMedicineBtn.style.display = 'none';
+                }
+                
+                // Hide customer delete buttons if no delete permission
+                if (!userPermissions.customers_delete) {
+                    document.querySelectorAll('[onclick*="deleteCustomer"]').forEach(btn => {
+                        btn.style.display = 'none';
+                    });
+                }
+                
+                // Hide customer add button if no add permission
+                if (!userPermissions.customers_add) {
+                    const addCustomerBtn = document.querySelector('[onclick="showAddCustomerModal()"]');
+                    if (addCustomerBtn) addCustomerBtn.style.display = 'none';
+                }
+            }
+        }
+
+        function logout() {
+            showConfirmation('Apakah Anda yakin ingin keluar?').then(confirmed => {
+                if (confirmed) {
+                    currentUser = null;
+                    localStorage.removeItem('currentUser');
+                    showLoginModal();
+                    showNotification('Anda telah keluar dari sistem', 'info');
+                }
+            });
+        }
+
+        // User Management Functions
+        function renderUserList() {
+            const container = document.getElementById('userList');
+            const permissionSelect = document.getElementById('permissionUser');
+            
+            if (users.length === 0) {
+                container.innerHTML = '<p class="text-gray-500 text-center py-4">Belum ada pengguna</p>';
+                return;
+            }
+            
+            container.innerHTML = users.filter(u => u.active).map(user => `
+                <div class="flex justify-between items-center p-3 bg-gray-50 rounded-lg">
+                    <div>
+                        <p class="font-medium text-gray-800">${user.name}</p>
+                        <p class="text-sm text-gray-600">@${user.username} - ${user.role === 'admin' ? 'Administrator' : 'Karyawan'}</p>
+                    </div>
+                    <div class="flex space-x-2">
+                        <button onclick="editUser(${user.id})" class="text-blue-600 hover:text-blue-800 text-sm">Edit</button>
+                        ${user.id !== currentUser.id ? `<button onclick="deleteUser(${user.id})" class="text-red-600 hover:text-red-800 text-sm">Hapus</button>` : ''}
+                    </div>
+                </div>
+            `).join('');
+            
+            // Update permission select dropdown
+            if (permissionSelect) {
+                permissionSelect.innerHTML = '<option value="">Pilih Pengguna</option>' + 
+                    users.filter(u => u.active).map(user => 
+                        `<option value="${user.id}">${user.name} (@${user.username})</option>`
+                    ).join('');
+            }
+        }
+        
+        function loadUserPermissions() {
+            const userId = parseInt(document.getElementById('permissionUser').value);
+            const settingsDiv = document.getElementById('permissionSettings');
+            
+            if (!userId) {
+                settingsDiv.classList.add('hidden');
+                return;
+            }
+            
+            settingsDiv.classList.remove('hidden');
+            
+            const permissions = getUserPermissions(userId);
+            
+            // Load main menu permissions
+            document.getElementById('perm_dashboard').checked = permissions.dashboard || false;
+            document.getElementById('perm_inventory').checked = permissions.inventory || false;
+            document.getElementById('perm_transaction').checked = permissions.transaction || false;
+            document.getElementById('perm_reports').checked = permissions.reports || false;
+            document.getElementById('perm_customers').checked = permissions.customers || false;
+            document.getElementById('perm_settings').checked = permissions.settings || false;
+            
+            // Load detailed permissions
+            document.getElementById('perm_inventory_add').checked = permissions.inventory_add || false;
+            document.getElementById('perm_inventory_edit').checked = permissions.inventory_edit || false;
+            document.getElementById('perm_inventory_delete').checked = permissions.inventory_delete || false;
+            
+            document.getElementById('perm_customers_add').checked = permissions.customers_add || false;
+            document.getElementById('perm_customers_edit').checked = permissions.customers_edit || false;
+            document.getElementById('perm_customers_delete').checked = permissions.customers_delete || false;
+        }
+        
+        function saveUserPermissions() {
+            const userId = parseInt(document.getElementById('permissionUser').value);
+            
+            if (!userId) {
+                showNotification('Pilih pengguna terlebih dahulu!', 'error');
+                return;
+            }
+            
+            // Save permissions
+            userPermissions[userId] = {
+                dashboard: document.getElementById('perm_dashboard').checked,
+                inventory: document.getElementById('perm_inventory').checked,
+                inventory_add: document.getElementById('perm_inventory_add').checked,
+                inventory_edit: document.getElementById('perm_inventory_edit').checked,
+                inventory_delete: document.getElementById('perm_inventory_delete').checked,
+                transaction: document.getElementById('perm_transaction').checked,
+                reports: document.getElementById('perm_reports').checked,
+                customers: document.getElementById('perm_customers').checked,
+                customers_add: document.getElementById('perm_customers_add').checked,
+                customers_edit: document.getElementById('perm_customers_edit').checked,
+                customers_delete: document.getElementById('perm_customers_delete').checked,
+                settings: document.getElementById('perm_settings').checked
+            };
+            
+            savePermissions();
+            
+            // Apply restrictions if current user's permissions were changed
+            if (currentUser && currentUser.id === userId) {
+                applyRoleRestrictions();
+            }
+            
+            showNotification('Pengaturan akses berhasil disimpan!', 'success');
+        }
+
+        function showAddUserModal() {
+            document.getElementById('addUserModal').classList.remove('hidden');
+            document.getElementById('addUserModal').classList.add('flex');
+        }
+
+        function hideAddUserModal() {
+            document.getElementById('addUserModal').classList.add('hidden');
+            document.getElementById('addUserModal').classList.remove('flex');
+            document.getElementById('addUserForm').reset();
+        }
+
+        function addUser(event) {
+            event.preventDefault();
+            
+            const username = document.getElementById('newUsername').value;
+            
+            // Check if username already exists
+            if (users.find(u => u.username === username)) {
+                showNotification('Username sudah digunakan!', 'error');
+                return;
+            }
+            
+            const newUserId = Math.max(...users.map(u => u.id)) + 1;
+            const role = document.getElementById('newUserRole').value;
+            
+            const newUser = {
+                id: newUserId,
+                name: document.getElementById('newUserName').value,
+                username: username,
+                password: document.getElementById('newUserPassword').value,
+                role: role,
+                active: true,
+                createdAt: new Date().toISOString().split('T')[0]
+            };
+            
+            // Set default permissions based on role
+            if (role === 'admin') {
+                userPermissions[newUserId] = {
+                    dashboard: true,
+                    inventory: true,
+                    inventory_add: true,
+                    inventory_edit: true,
+                    inventory_delete: true,
+                    transaction: true,
+                    reports: true,
+                    customers: true,
+                    customers_add: true,
+                    customers_edit: true,
+                    customers_delete: true,
+                    settings: true
+                };
+            } else {
+                userPermissions[newUserId] = {
+                    dashboard: true,
+                    inventory: true,
+                    inventory_add: false,
+                    inventory_edit: true,
+                    inventory_delete: false,
+                    transaction: true,
+                    reports: false,
+                    customers: true,
+                    customers_add: true,
+                    customers_edit: true,
+                    customers_delete: false,
+                    settings: false
+                };
+            }
+            
+            users.push(newUser);
+            savePermissions();
+            renderUserList();
+            hideAddUserModal();
+            showNotification('Pengguna berhasil ditambahkan!', 'success');
+        }
+
+        function deleteUser(id) {
+            showConfirmation('Apakah Anda yakin ingin menghapus pengguna ini?').then(confirmed => {
+                if (confirmed) {
+                    const userIndex = users.findIndex(u => u.id === id);
+                    if (userIndex !== -1) {
+                        users[userIndex].active = false;
+                        renderUserList();
+                        showNotification('Pengguna berhasil dihapus!', 'success');
+                    }
+                }
+            });
+        }
+
+        function showEditUserModal(id) {
+            const user = users.find(u => u.id === id);
+            if (!user) return;
+            
+            document.getElementById('editUserId').value = user.id;
+            document.getElementById('editUserName').value = user.name;
+            document.getElementById('editUsername').value = user.username;
+            document.getElementById('editUserPassword').value = ''; // Always empty for security
+            document.getElementById('editUserRole').value = user.role;
+            
+            document.getElementById('editUserModal').classList.remove('hidden');
+            document.getElementById('editUserModal').classList.add('flex');
+        }
+
+        function hideEditUserModal() {
+            document.getElementById('editUserModal').classList.add('hidden');
+            document.getElementById('editUserModal').classList.remove('flex');
+            document.getElementById('editUserForm').reset();
+        }
+
+        function updateUser(event) {
+            event.preventDefault();
+            
+            const id = parseInt(document.getElementById('editUserId').value);
+            const userIndex = users.findIndex(u => u.id === id);
+            
+            if (userIndex === -1) {
+                showNotification('Pengguna tidak ditemukan!', 'error');
+                return;
+            }
+            
+            const newUsername = document.getElementById('editUsername').value;
+            const newPassword = document.getElementById('editUserPassword').value;
+            
+            // Check if username is already taken by another user
+            const existingUser = users.find(u => u.username === newUsername && u.id !== id);
+            if (existingUser) {
+                showNotification('Username sudah digunakan oleh pengguna lain!', 'error');
+                return;
+            }
+            
+            // Update user data
+            users[userIndex] = {
+                ...users[userIndex],
+                name: document.getElementById('editUserName').value,
+                username: newUsername,
+                role: document.getElementById('editUserRole').value
+            };
+            
+            // Only update password if provided
+            if (newPassword.trim()) {
+                users[userIndex].password = newPassword;
+            }
+            
+            // Update current user session if editing own profile
+            if (currentUser && currentUser.id === id) {
+                currentUser = users[userIndex];
+                localStorage.setItem('currentUser', JSON.stringify(currentUser));
+                updateUserInfo();
+            }
+            
+            renderUserList();
+            hideEditUserModal();
+            
+            showNotification('Data pengguna berhasil diperbarui!', 'success');
+        }
+
+        function editUser(id) {
+            showEditUserModal(id);
+        }
+
+        // Load comprehensive medicine database
+        function loadSampleData() {
+            medicines = [
+                // Analgesik & Antipiretik
+                { id: 1, code: 'PCT001', name: 'Paracetamol 500mg', category: 'Tablet', stock: 200, price: 5000, expiry: '2025-12-31' },
+                { id: 2, code: 'PCT002', name: 'Paracetamol Sirup 60ml', category: 'Sirup', stock: 100, price: 12000, expiry: '2025-10-30' },
+                { id: 3, code: 'IBP001', name: 'Ibuprofen 400mg', category: 'Tablet', stock: 150, price: 7000, expiry: '2025-09-20' },
+                { id: 4, code: 'IBP002', name: 'Ibuprofen Sirup 60ml', category: 'Sirup', stock: 80, price: 15000, expiry: '2025-09-25' },
+                { id: 5, code: 'ASP001', name: 'Aspirin 100mg', category: 'Tablet', stock: 120, price: 3000, expiry: '2025-08-15' },
+                { id: 6, code: 'ASP002', name: 'Aspirin Cardio 80mg', category: 'Tablet', stock: 100, price: 4000, expiry: '2025-12-05' },
+                { id: 7, code: 'DIC001', name: 'Diclofenac 50mg', category: 'Tablet', stock: 90, price: 6500, expiry: '2025-07-20' },
+                { id: 8, code: 'NAP001', name: 'Naproxen 250mg', category: 'Tablet', stock: 70, price: 8500, expiry: '2025-08-15' },
+                { id: 9, code: 'MEL001', name: 'Meloxicam 15mg', category: 'Tablet', stock: 60, price: 8000, expiry: '2025-08-30' },
+                { id: 10, code: 'KET001', name: 'Ketoprofen 100mg', category: 'Kapsul', stock: 50, price: 9500, expiry: '2025-05-30' },
+
+                // Antibiotik
+                { id: 11, code: 'AMX001', name: 'Amoxicillin 500mg', category: 'Kapsul', stock: 120, price: 8000, expiry: '2025-06-30' },
+                { id: 12, code: 'AMX002', name: 'Amoxicillin Sirup 60ml', category: 'Sirup', stock: 80, price: 18000, expiry: '2025-08-10' },
+                { id: 13, code: 'AMC001', name: 'Amoxicillin Clavulanat 625mg', category: 'Tablet', stock: 90, price: 15000, expiry: '2025-05-15' },
+                { id: 14, code: 'AZI001', name: 'Azithromycin 500mg', category: 'Tablet', stock: 70, price: 25000, expiry: '2025-11-30' },
+                { id: 15, code: 'CIP001', name: 'Ciprofloxacin 500mg', category: 'Tablet', stock: 60, price: 12000, expiry: '2025-04-10' },
+                { id: 16, code: 'LEV001', name: 'Levofloxacin 500mg', category: 'Tablet', stock: 50, price: 22000, expiry: '2025-05-25' },
+                { id: 17, code: 'CEF001', name: 'Cefixime 200mg', category: 'Kapsul', stock: 40, price: 18000, expiry: '2025-03-25' },
+                { id: 18, code: 'ERY001', name: 'Erythromycin 500mg', category: 'Tablet', stock: 55, price: 12000, expiry: '2025-06-25' },
+                { id: 19, code: 'DOX001', name: 'Doxycycline 100mg', category: 'Kapsul', stock: 45, price: 9500, expiry: '2025-08-05' },
+                { id: 20, code: 'CHL001', name: 'Chloramphenicol 250mg', category: 'Kapsul', stock: 35, price: 8000, expiry: '2025-03-20' },
+
+                // Antihipertensi
+                { id: 21, code: 'AML001', name: 'Amlodipine 5mg', category: 'Tablet', stock: 150, price: 4500, expiry: '2025-10-15' },
+                { id: 22, code: 'CAP001', name: 'Captopril 25mg', category: 'Tablet', stock: 120, price: 3000, expiry: '2025-08-20' },
+                { id: 23, code: 'ENL001', name: 'Enalapril 5mg', category: 'Tablet', stock: 100, price: 5500, expiry: '2025-07-30' },
+                { id: 24, code: 'LOS001', name: 'Losartan 50mg', category: 'Tablet', stock: 110, price: 7500, expiry: '2025-07-10' },
+                { id: 25, code: 'VAL001', name: 'Valsartan 80mg', category: 'Tablet', stock: 90, price: 9500, expiry: '2025-10-05' },
+                { id: 26, code: 'NIF001', name: 'Nifedipine 10mg', category: 'Tablet', stock: 80, price: 6000, expiry: '2025-06-30' },
+                { id: 27, code: 'BIS001', name: 'Bisoprolol 5mg', category: 'Tablet', stock: 70, price: 9500, expiry: '2025-09-20' },
+                { id: 28, code: 'HCT001', name: 'Hydrochlorothiazide 25mg', category: 'Tablet', stock: 85, price: 5000, expiry: '2025-06-05' },
+
+                // Antidiabetes
+                { id: 29, code: 'MET001', name: 'Metformin 500mg', category: 'Tablet', stock: 200, price: 3500, expiry: '2025-12-30' },
+                { id: 30, code: 'GLI001', name: 'Glimepiride 2mg', category: 'Tablet', stock: 120, price: 8000, expiry: '2025-11-15' },
+                { id: 31, code: 'GLY001', name: 'Glyburide 5mg', category: 'Tablet', stock: 100, price: 6500, expiry: '2025-09-30' },
+                { id: 32, code: 'INS001', name: 'Insulin Glargine 100IU/ml', category: 'Injeksi', stock: 25, price: 85000, expiry: '2025-04-15' },
+
+                // Antihistamin & Alergi
+                { id: 33, code: 'CET001', name: 'Cetirizine 10mg', category: 'Tablet', stock: 150, price: 7000, expiry: '2025-09-15' },
+                { id: 34, code: 'LOR001', name: 'Loratadine 10mg', category: 'Tablet', stock: 120, price: 6500, expiry: '2025-08-30' },
+                { id: 35, code: 'CTM001', name: 'CTM 4mg', category: 'Tablet', stock: 100, price: 2000, expiry: '2024-01-20' },
+                { id: 36, code: 'DIP001', name: 'Diphenhydramine 25mg', category: 'Kapsul', stock: 60, price: 5000, expiry: '2025-03-10' },
+
+                // Obat Lambung & Pencernaan
+                { id: 37, code: 'OME001', name: 'Omeprazole 20mg', category: 'Kapsul', stock: 120, price: 12000, expiry: '2025-10-20' },
+                { id: 38, code: 'LAN001', name: 'Lansoprazole 30mg', category: 'Kapsul', stock: 100, price: 14000, expiry: '2025-08-30' },
+                { id: 39, code: 'RAN001', name: 'Ranitidine 150mg', category: 'Tablet', stock: 90, price: 8500, expiry: '2025-07-05' },
+                { id: 40, code: 'DOM001', name: 'Domperidone 10mg', category: 'Tablet', stock: 80, price: 6000, expiry: '2025-06-15' },
+                { id: 41, code: 'SIM001', name: 'Simethicone 40mg', category: 'Tablet', stock: 100, price: 4500, expiry: '2025-08-25' },
+                { id: 42, code: 'LOP001', name: 'Loperamide 2mg', category: 'Kapsul', stock: 70, price: 7500, expiry: '2025-05-10' },
+
+                // Obat Batuk & Flu
+                { id: 43, code: 'DEX001', name: 'Dextromethorphan 15mg', category: 'Tablet', stock: 100, price: 5500, expiry: '2025-07-15' },
+                { id: 44, code: 'BRO001', name: 'Bromhexine 8mg', category: 'Tablet', stock: 90, price: 3500, expiry: '2025-05-30' },
+                { id: 45, code: 'AMB001', name: 'Ambroxol 30mg', category: 'Tablet', stock: 80, price: 4000, expiry: '2025-04-25' },
+                { id: 46, code: 'GUA001', name: 'Guaifenesin 200mg', category: 'Tablet', stock: 70, price: 4500, expiry: '2025-06-20' },
+                { id: 47, code: 'OBH001', name: 'OBH Combi Sirup', category: 'Sirup', stock: 60, price: 25000, expiry: '2025-11-10' },
+                { id: 48, code: 'SAL001', name: 'Salbutamol 2mg', category: 'Tablet', stock: 80, price: 5500, expiry: '2025-09-10' },
+
+                // Vitamin & Suplemen
+                { id: 49, code: 'VTC001', name: 'Vitamin C 1000mg', category: 'Vitamin', stock: 300, price: 12000, expiry: '2026-03-15' },
+                { id: 50, code: 'VTB001', name: 'Vitamin B Complex', category: 'Vitamin', stock: 250, price: 15000, expiry: '2026-01-20' },
+                { id: 51, code: 'VTD001', name: 'Vitamin D3 1000 IU', category: 'Vitamin', stock: 200, price: 20000, expiry: '2026-06-30' },
+                { id: 52, code: 'VTE001', name: 'Vitamin E 400 IU', category: 'Vitamin', stock: 150, price: 18000, expiry: '2026-02-15' },
+                { id: 53, code: 'CAL001', name: 'Calcium Carbonate 500mg', category: 'Suplemen', stock: 180, price: 8000, expiry: '2025-12-15' },
+                { id: 54, code: 'IRN001', name: 'Iron Fumarate 200mg', category: 'Suplemen', stock: 120, price: 7500, expiry: '2025-09-05' },
+                { id: 55, code: 'ZIN001', name: 'Zinc Sulfate 20mg', category: 'Suplemen', stock: 150, price: 6000, expiry: '2025-10-10' },
+                { id: 56, code: 'ZIN002', name: 'Zinc Sirup 60ml', category: 'Sirup', stock: 80, price: 20000, expiry: '2025-12-20' },
+                { id: 57, code: 'VIT001', name: 'Multivitamin Sirup Anak', category: 'Sirup', stock: 120, price: 25000, expiry: '2026-02-28' },
+
+                // Obat Kolesterol
+                { id: 58, code: 'ATO001', name: 'Atorvastatin 20mg', category: 'Tablet', stock: 100, price: 12000, expiry: '2025-11-25' },
+                { id: 59, code: 'SIM002', name: 'Simvastatin 10mg', category: 'Tablet', stock: 90, price: 8500, expiry: '2025-09-10' },
+                { id: 60, code: 'FEN001', name: 'Fenofibrate 200mg', category: 'Kapsul', stock: 70, price: 14000, expiry: '2025-08-15' },
+
+                // Obat Topikal & Salep
+                { id: 61, code: 'BET001', name: 'Betadine Salep 10g', category: 'Salep', stock: 80, price: 15000, expiry: '2025-08-15' },
+                { id: 62, code: 'GEN001', name: 'Gentamicin Salep 5g', category: 'Salep', stock: 60, price: 12000, expiry: '2025-07-20' },
+                { id: 63, code: 'HYD001', name: 'Hydrocortisone Cream 5g', category: 'Salep', stock: 50, price: 18000, expiry: '2025-06-25' },
+                { id: 64, code: 'KET002', name: 'Ketoconazole Cream 15g', category: 'Salep', stock: 45, price: 20000, expiry: '2025-05-15' },
+                { id: 65, code: 'CLO001', name: 'Clotrimazole Cream 10g', category: 'Salep', stock: 55, price: 16000, expiry: '2025-06-10' },
+                { id: 66, code: 'LID001', name: 'Lidocaine Gel 30g', category: 'Salep', stock: 40, price: 18000, expiry: '2025-07-05' },
+                { id: 67, code: 'HEP001', name: 'Heparin Gel 20g', category: 'Salep', stock: 35, price: 22000, expiry: '2025-04-10' },
+
+                // Obat Tetes
+                { id: 68, code: 'CHL002', name: 'Chloramphenicol Tetes Mata', category: 'Tetes', stock: 60, price: 8000, expiry: '2025-03-20' },
+                { id: 69, code: 'TOB001', name: 'Tobramycin Tetes Mata', category: 'Tetes', stock: 45, price: 15000, expiry: '2025-01-25' },
+                { id: 70, code: 'GEN002', name: 'Gentamicin Tetes Telinga', category: 'Tetes', stock: 50, price: 10000, expiry: '2025-02-15' },
+                { id: 71, code: 'XYL001', name: 'Xylometazoline Nasal Spray', category: 'Tetes', stock: 40, price: 14000, expiry: '2025-04-15' },
+
+                // Obat Antiviral & Antijamur
+                { id: 72, code: 'ACY001', name: 'Acyclovir 400mg', category: 'Tablet', stock: 70, price: 15000, expiry: '2025-11-20' },
+                { id: 73, code: 'FLU001', name: 'Fluconazole 150mg', category: 'Kapsul', stock: 60, price: 18000, expiry: '2025-05-20' },
+
+                // Obat Cacing
+                { id: 74, code: 'ALB001', name: 'Albendazole 400mg', category: 'Tablet', stock: 80, price: 8500, expiry: '2025-10-15' },
+
+                // Obat Jantung
+                { id: 75, code: 'DIG001', name: 'Digoxin 0.25mg', category: 'Tablet', stock: 40, price: 8500, expiry: '2025-05-05' },
+                { id: 76, code: 'ISO001', name: 'Isosorbide Dinitrate 5mg', category: 'Tablet', stock: 50, price: 7500, expiry: '2025-06-20' },
+                { id: 77, code: 'NIT001', name: 'Nitroglycerin 0.5mg', category: 'Tablet', stock: 30, price: 15000, expiry: '2025-03-15' },
+
+                // Obat Diuretik
+                { id: 78, code: 'FUR001', name: 'Furosemide 40mg', category: 'Tablet', stock: 80, price: 4500, expiry: '2025-08-10' },
+                { id: 79, code: 'SPR001', name: 'Spironolactone 25mg', category: 'Tablet', stock: 60, price: 7000, expiry: '2025-06-15' },
+
+                // Obat Asam Urat
+                { id: 80, code: 'ALO001', name: 'Allopurinol 100mg', category: 'Tablet', stock: 90, price: 6500, expiry: '2025-07-25' },
+
+                // Obat Herbal
+                { id: 81, code: 'TOL001', name: 'Tolak Angin Cair', category: 'Herbal', stock: 150, price: 8000, expiry: '2026-01-15' },
+                { id: 82, code: 'KUR001', name: 'Kunyit Asam Kapsul', category: 'Herbal', stock: 100, price: 15000, expiry: '2025-11-30' },
+                { id: 83, code: 'TEM001', name: 'Temulawak Extract', category: 'Herbal', stock: 80, price: 18000, expiry: '2025-10-25' },
+                { id: 84, code: 'JAH001', name: 'Jahe Merah Kapsul', category: 'Herbal', stock: 120, price: 12000, expiry: '2025-09-15' },
+                { id: 85, code: 'MEN001', name: 'Meniran Kapsul', category: 'Herbal', stock: 70, price: 20000, expiry: '2025-08-05' },
+
+                // Obat Khusus
+                { id: 86, code: 'WAR001', name: 'Warfarin 5mg', category: 'Tablet', stock: 35, price: 12000, expiry: '2025-03-30' },
+                { id: 87, code: 'PRE001', name: 'Prednisolone 5mg', category: 'Tablet', stock: 80, price: 8500, expiry: '2025-08-20' },
+                { id: 88, code: 'TRA001', name: 'Tramadol 50mg', category: 'Kapsul', stock: 25, price: 12000, expiry: '2025-03-25' },
+
+                // Obat Tambahan
+                { id: 89, code: 'ACE001', name: 'Acetosal 80mg', category: 'Tablet', stock: 100, price: 3500, expiry: '2025-12-31' },
+                { id: 90, code: 'TET001', name: 'Tetracycline 500mg', category: 'Kapsul', stock: 50, price: 8000, expiry: '2025-04-20' },
+                { id: 91, code: 'PEN001', name: 'Penicillin V 500mg', category: 'Tablet', stock: 60, price: 9500, expiry: '2025-05-15' },
+                { id: 92, code: 'MET002', name: 'Metronidazole 500mg', category: 'Tablet', stock: 70, price: 6500, expiry: '2025-07-15' },
+                { id: 93, code: 'RIF001', name: 'Rifampicin 450mg', category: 'Kapsul', stock: 40, price: 18000, expiry: '2025-07-10' },
+                { id: 94, code: 'SUL001', name: 'Sulfamethoxazole 400mg', category: 'Tablet', stock: 60, price: 6500, expiry: '2025-08-05' },
+                { id: 95, code: 'OXY001', name: 'Oxytetracycline 250mg', category: 'Kapsul', stock: 55, price: 7500, expiry: '2025-06-25' },
+                { id: 96, code: 'PIR001', name: 'Piroxicam 20mg', category: 'Kapsul', stock: 45, price: 9000, expiry: '2025-05-20' },
+                { id: 97, code: 'QUI001', name: 'Quinidine 200mg', category: 'Tablet', stock: 35, price: 12000, expiry: '2025-04-05' },
+                { id: 98, code: 'URS001', name: 'Ursodeoxycholic Acid 250mg', category: 'Kapsul', stock: 45, price: 25000, expiry: '2025-09-20' },
+                { id: 99, code: 'YOH001', name: 'Yohimbine 5mg', category: 'Tablet', stock: 20, price: 20000, expiry: '2025-02-28' },
+                { id: 100, code: 'ZOL001', name: 'Zolpidem 10mg', category: 'Tablet', stock: 40, price: 16000, expiry: '2025-06-15' }
+            ];
+
+            customers = [
+                {
+                    id: 1,
+                    name: 'Budi Santoso',
+                    phone: '081234567890',
+                    address: 'Jl. Merdeka No. 123',
+                    totalTransactions: 5,
+                    lastPurchase: '2024-01-15'
+                },
+                {
+                    id: 2,
+                    name: 'Siti Nurhaliza',
+                    phone: '082345678901',
+                    address: 'Jl. Sudirman No. 456',
+                    totalTransactions: 3,
+                    lastPurchase: '2024-01-10'
+                }
+            ];
+
+            // Sample transactions for today
+            const today = new Date().toISOString().split('T')[0];
+            transactions = [
+                {
+                    id: 1,
+                    transactionId: 'TRX12345678',
+                    date: today,
+                    time: '10:30:15',
+                    customer: 'Budi Santoso',
+                    phone: '081234567890',
+                    items: [
+                        { medicine: 'Paracetamol 500mg', quantity: 2, price: 5000 }
+                    ],
+                    total: 10000
+                }
+            ];
+        }
+
+        // Navigation
+        function showSection(sectionName) {
+            // Check access permissions
+            if (!currentUser) {
+                showNotification('Anda harus login terlebih dahulu!', 'error');
+                return;
+            }
+            
+            // Check if user has permission to access this section
+            const userPermissions = getUserPermissions(currentUser.id);
+            if (!userPermissions[sectionName]) {
+                showNotification('Akses ditolak! Anda tidak memiliki izin untuk mengakses menu ini.', 'error');
+                return;
+            }
+            
+            // Hide all sections
+            document.querySelectorAll('.section').forEach(section => {
+                section.classList.add('hidden');
+            });
+            
+            // Show selected section
+            document.getElementById(sectionName).classList.remove('hidden');
+            document.getElementById(sectionName).classList.add('fade-in');
+            
+            // Update navigation
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                btn.classList.remove('bg-blue-100', 'text-blue-700');
+                btn.classList.add('hover:bg-gray-100', 'text-gray-700');
+            });
+            
+            event.target.classList.add('bg-blue-100', 'text-blue-700');
+            event.target.classList.remove('hover:bg-gray-100', 'text-gray-700');
+            
+            // Apply role restrictions after showing section
+            setTimeout(() => {
+                applyRoleRestrictions();
+            }, 100);
+        }
+
+        // Dashboard functions
+        function updateDashboard() {
+            document.getElementById('totalMedicines').textContent = medicines.length;
+            
+            const today = new Date().toISOString().split('T')[0];
+            const todayTransactions = transactions.filter(t => t.date === today);
+            const todaySales = todayTransactions.reduce((sum, t) => sum + t.total, 0);
+            document.getElementById('todaySales').textContent = formatCurrency(todaySales);
+            
+            const lowStockCount = medicines.filter(m => m.stock <= 10).length;
+            document.getElementById('lowStock').textContent = lowStockCount;
+            
+            document.getElementById('totalCustomers').textContent = customers.length;
+            
+            updateRecentTransactions();
+            updateExpiryAlerts();
+        }
+
+        function updateRecentTransactions() {
+            const container = document.getElementById('recentTransactions');
+            const today = new Date().toISOString().split('T')[0];
+            const todayTransactions = transactions.filter(t => t.date === today).slice(0, 5);
+            
+            if (todayTransactions.length === 0) {
+                container.innerHTML = '<p class="text-gray-500 text-center py-8">Belum ada transaksi hari ini</p>';
+                return;
+            }
+            
+            container.innerHTML = todayTransactions.map(transaction => `
+                <div class="flex justify-between items-center p-3 bg-gray-50 rounded-lg">
+                    <div>
+                        <p class="font-medium text-gray-800">${transaction.customer}</p>
+                        <p class="text-sm text-gray-600">${transaction.items.length} item(s)</p>
+                    </div>
+                    <div class="text-right">
+                        <p class="font-medium text-green-600">${formatCurrency(transaction.total)}</p>
+                        <p class="text-sm text-gray-500">${new Date().toLocaleTimeString('id-ID', {hour: '2-digit', minute: '2-digit'})}</p>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function updateExpiryAlerts() {
+            const container = document.getElementById('expiryAlerts');
+            const today = new Date();
+            const thirtyDaysFromNow = new Date();
+            thirtyDaysFromNow.setDate(today.getDate() + 30);
+            
+            // Find medicines expiring within 30 days
+            const expiringMedicines = medicines.filter(medicine => {
+                const expiryDate = new Date(medicine.expiry);
+                return expiryDate <= thirtyDaysFromNow && expiryDate >= today;
+            }).sort((a, b) => new Date(a.expiry) - new Date(b.expiry));
+            
+            // Find already expired medicines
+            const expiredMedicines = medicines.filter(medicine => {
+                const expiryDate = new Date(medicine.expiry);
+                return expiryDate < today;
+            });
+            
+            const allAlerts = [...expiredMedicines, ...expiringMedicines];
+            
+            if (allAlerts.length === 0) {
+                container.innerHTML = '<p class="text-gray-500 text-center py-8">Semua obat masih aman</p>';
+                return;
+            }
+            
+            container.innerHTML = allAlerts.slice(0, 5).map(medicine => {
+                const expiryDate = new Date(medicine.expiry);
+                const isExpired = expiryDate < today;
+                const daysUntilExpiry = Math.ceil((expiryDate - today) / (1000 * 60 * 60 * 24));
+                
+                return `
+                    <div class="flex justify-between items-center p-3 ${isExpired ? 'bg-red-50 border border-red-200' : 'bg-yellow-50 border border-yellow-200'} rounded-lg">
+                        <div class="flex-1">
+                            <p class="font-medium ${isExpired ? 'text-red-800' : 'text-yellow-800'}">${medicine.name}</p>
+                            <p class="text-sm ${isExpired ? 'text-red-600' : 'text-yellow-600'}">${medicine.code} - Stok: ${medicine.stock}</p>
+                        </div>
+                        <div class="text-right">
+                            <p class="text-sm font-medium ${isExpired ? 'text-red-800' : 'text-yellow-800'}">
+                                ${formatDate(medicine.expiry)}
+                            </p>
+                            <p class="text-xs ${isExpired ? 'text-red-600' : 'text-yellow-600'}">
+                                ${isExpired ? 'EXPIRED!' : `${daysUntilExpiry} hari lagi`}
+                            </p>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+            
+            // Show "View All" link if there are more alerts
+            if (allAlerts.length > 5) {
+                container.innerHTML += `
+                    <div class="text-center pt-2">
+                        <button onclick="showAllExpiryAlerts()" class="text-blue-600 hover:text-blue-800 text-sm font-medium">
+                            Lihat semua (${allAlerts.length} obat)
+                        </button>
+                    </div>
+                `;
+            }
+        }
+
+        // Medicine management
+        function renderMedicineList() {
+            const tbody = document.getElementById('medicineList');
+            
+            if (medicines.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="7" class="px-6 py-8 text-center text-gray-500">Belum ada data obat</td></tr>';
+                return;
+            }
+            
+            tbody.innerHTML = medicines.map(medicine => `
+                <tr class="hover:bg-gray-50">
+                    <td class="px-6 py-4 text-sm font-medium text-gray-900">${medicine.code}</td>
+                    <td class="px-6 py-4 text-sm text-gray-900">${medicine.name}</td>
+                    <td class="px-6 py-4 text-sm text-gray-600">${medicine.category}</td>
+                    <td class="px-6 py-4 text-sm ${medicine.stock <= 10 ? 'text-red-600 font-medium' : 'text-gray-900'}">${medicine.stock}</td>
+                    <td class="px-6 py-4 text-sm text-gray-900">${formatCurrency(medicine.price)}</td>
+                    <td class="px-6 py-4 text-sm text-gray-600">${formatDate(medicine.expiry)}</td>
+                    <td class="px-6 py-4 text-sm">
+                        <button onclick="showEditMedicineModal(${medicine.id})" class="text-blue-600 hover:text-blue-800 mr-3">Edit</button>
+                        <button onclick="deleteMedicine(${medicine.id})" class="text-red-600 hover:text-red-800">Hapus</button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        function filterMedicines() {
+            const search = document.getElementById('searchMedicine').value.toLowerCase();
+            const category = document.getElementById('categoryFilter').value;
+            
+            const filtered = medicines.filter(medicine => {
+                const matchesSearch = medicine.name.toLowerCase().includes(search) || 
+                                    medicine.code.toLowerCase().includes(search);
+                const matchesCategory = !category || medicine.category === category;
+                return matchesSearch && matchesCategory;
+            });
+            
+            const tbody = document.getElementById('medicineList');
+            tbody.innerHTML = filtered.map(medicine => `
+                <tr class="hover:bg-gray-50">
+                    <td class="px-6 py-4 text-sm font-medium text-gray-900">${medicine.code}</td>
+                    <td class="px-6 py-4 text-sm text-gray-900">${medicine.name}</td>
+                    <td class="px-6 py-4 text-sm text-gray-600">${medicine.category}</td>
+                    <td class="px-6 py-4 text-sm ${medicine.stock <= 10 ? 'text-red-600 font-medium' : 'text-gray-900'}">${medicine.stock}</td>
+                    <td class="px-6 py-4 text-sm text-gray-900">${formatCurrency(medicine.price)}</td>
+                    <td class="px-6 py-4 text-sm text-gray-600">${formatDate(medicine.expiry)}</td>
+                    <td class="px-6 py-4 text-sm">
+                        <button onclick="showEditMedicineModal(${medicine.id})" class="text-blue-600 hover:text-blue-800 mr-3">Edit</button>
+                        <button onclick="deleteMedicine(${medicine.id})" class="text-red-600 hover:text-red-800">Hapus</button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        function showAddMedicineModal() {
+            document.getElementById('addMedicineModal').classList.remove('hidden');
+            document.getElementById('addMedicineModal').classList.add('flex');
+        }
+
+        function hideAddMedicineModal() {
+            document.getElementById('addMedicineModal').classList.add('hidden');
+            document.getElementById('addMedicineModal').classList.remove('flex');
+            document.getElementById('addMedicineForm').reset();
+        }
+
+        function addMedicine(event) {
+            event.preventDefault();
+            
+            const newMedicine = {
+                id: medicines.length + 1,
+                code: document.getElementById('medicineCode').value,
+                name: document.getElementById('medicineName').value,
+                category: document.getElementById('medicineCategory').value,
+                stock: parseInt(document.getElementById('medicineStock').value),
+                price: parseInt(document.getElementById('medicinePrice').value),
+                expiry: document.getElementById('medicineExpiry').value
+            };
+            
+            medicines.push(newMedicine);
+            renderMedicineList();
+            updateDashboard();
+            hideAddMedicineModal();
+            
+            showNotification('Obat berhasil ditambahkan!', 'success');
+        }
+
+        function showEditMedicineModal(id) {
+            const medicine = medicines.find(m => m.id === id);
+            if (!medicine) return;
+            
+            document.getElementById('editMedicineId').value = medicine.id;
+            document.getElementById('editMedicineCode').value = medicine.code;
+            document.getElementById('editMedicineName').value = medicine.name;
+            document.getElementById('editMedicineCategory').value = medicine.category;
+            document.getElementById('editMedicineStock').value = medicine.stock;
+            document.getElementById('editMedicinePrice').value = medicine.price;
+            document.getElementById('editMedicineExpiry').value = medicine.expiry;
+            
+            document.getElementById('editMedicineModal').classList.remove('hidden');
+            document.getElementById('editMedicineModal').classList.add('flex');
+        }
+
+        function hideEditMedicineModal() {
+            document.getElementById('editMedicineModal').classList.add('hidden');
+            document.getElementById('editMedicineModal').classList.remove('flex');
+            document.getElementById('editMedicineForm').reset();
+        }
+
+        function updateMedicine(event) {
+            event.preventDefault();
+            
+            const id = parseInt(document.getElementById('editMedicineId').value);
+            const medicineIndex = medicines.findIndex(m => m.id === id);
+            
+            if (medicineIndex === -1) {
+                showNotification('Obat tidak ditemukan!', 'error');
+                return;
+            }
+            
+            medicines[medicineIndex] = {
+                ...medicines[medicineIndex],
+                code: document.getElementById('editMedicineCode').value,
+                name: document.getElementById('editMedicineName').value,
+                category: document.getElementById('editMedicineCategory').value,
+                stock: parseInt(document.getElementById('editMedicineStock').value),
+                price: parseInt(document.getElementById('editMedicinePrice').value),
+                expiry: document.getElementById('editMedicineExpiry').value
+            };
+            
+            renderMedicineList();
+            updateDashboard();
+            hideEditMedicineModal();
+            
+            showNotification('Data obat berhasil diperbarui!', 'success');
+        }
+
+        function deleteMedicine(id) {
+            showConfirmation('Apakah Anda yakin ingin menghapus obat ini?').then(confirmed => {
+                if (confirmed) {
+                    medicines = medicines.filter(m => m.id !== id);
+                    renderMedicineList();
+                    updateDashboard();
+                    showNotification('Obat berhasil dihapus!', 'success');
+                }
+            });
+        }
+
+        // Transaction functions
+        function searchMedicineForSale() {
+            const search = document.getElementById('medicineSearch').value.toLowerCase();
+            const results = document.getElementById('medicineSearchResults');
+            
+            if (search.length < 2) {
+                results.innerHTML = '<p class="text-gray-500 text-center py-4">Ketik minimal 2 karakter untuk mencari</p>';
+                return;
+            }
+            
+            const filtered = medicines.filter(medicine => 
+                medicine.name.toLowerCase().includes(search) || 
+                medicine.code.toLowerCase().includes(search)
+            ).filter(medicine => medicine.stock > 0);
+            
+            if (filtered.length === 0) {
+                results.innerHTML = '<p class="text-gray-500 text-center py-4">Obat tidak ditemukan atau stok habis</p>';
+                return;
+            }
+            
+            results.innerHTML = filtered.map(medicine => `
+                <div class="flex justify-between items-center p-3 bg-gray-50 rounded-lg hover:bg-gray-100 cursor-pointer" onclick="addToCart(${medicine.id})">
+                    <div>
+                        <p class="font-medium text-gray-800">${medicine.name}</p>
+                        <p class="text-sm text-gray-600">${medicine.code} - Stok: ${medicine.stock}</p>
+                    </div>
+                    <div class="text-right">
+                        <p class="font-medium text-blue-600">${formatCurrency(medicine.price)}</p>
+                        <p class="text-sm text-gray-500">${medicine.category}</p>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function addToCart(medicineId) {
+            const medicine = medicines.find(m => m.id === medicineId);
+            const existingItem = cart.find(item => item.medicineId === medicineId);
+            
+            if (existingItem) {
+                if (existingItem.quantity < medicine.stock) {
+                    existingItem.quantity++;
+                } else {
+                    showNotification('Stok tidak mencukupi!', 'error');
+                    return;
+                }
+            } else {
+                cart.push({
+                    medicineId: medicineId,
+                    name: medicine.name,
+                    price: medicine.price,
+                    quantity: 1,
+                    maxStock: medicine.stock
+                });
+            }
+            
+            renderCart();
+            updateTransactionSummary();
+            document.getElementById('medicineSearch').value = '';
+            document.getElementById('medicineSearchResults').innerHTML = '<p class="text-gray-500 text-center py-4">Ketik nama obat untuk mencari</p>';
+        }
+
+        function renderCart() {
+            const container = document.getElementById('cartItems');
+            
+            if (cart.length === 0) {
+                container.innerHTML = '<p class="text-gray-500 text-center py-8">Keranjang masih kosong</p>';
+                return;
+            }
+            
+            container.innerHTML = cart.map((item, index) => `
+                <div class="flex justify-between items-center p-4 bg-gray-50 rounded-lg">
+                    <div class="flex-1">
+                        <p class="font-medium text-gray-800">${item.name}</p>
+                        <p class="text-sm text-gray-600">${formatCurrency(item.price)} per item</p>
+                    </div>
+                    <div class="flex items-center space-x-3">
+                        <button onclick="updateCartQuantity(${index}, -1)" class="w-8 h-8 bg-red-500 text-white rounded-full hover:bg-red-600 transition-colors">-</button>
+                        <span class="w-8 text-center font-medium">${item.quantity}</span>
+                        <button onclick="updateCartQuantity(${index}, 1)" class="w-8 h-8 bg-green-500 text-white rounded-full hover:bg-green-600 transition-colors">+</button>
+                        <button onclick="removeFromCart(${index})" class="ml-3 text-red-600 hover:text-red-800">🗑️</button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function updateCartQuantity(index, change) {
+            const item = cart[index];
+            const newQuantity = item.quantity + change;
+            
+            if (newQuantity <= 0) {
+                removeFromCart(index);
+                return;
+            }
+            
+            if (newQuantity > item.maxStock) {
+                showNotification('Stok tidak mencukupi!', 'error');
+                return;
+            }
+            
+            item.quantity = newQuantity;
+            renderCart();
+            updateTransactionSummary();
+        }
+
+        function removeFromCart(index) {
+            cart.splice(index, 1);
+            renderCart();
+            updateTransactionSummary();
+        }
+
+        function updateTransactionSummary() {
+            const subtotal = cart.reduce((sum, item) => sum + (item.price * item.quantity), 0);
+            const discount = 0; // Could implement discount logic here
+            const total = subtotal - discount;
+            
+            document.getElementById('subtotal').textContent = formatCurrency(subtotal);
+            document.getElementById('discount').textContent = formatCurrency(discount);
+            document.getElementById('total').textContent = formatCurrency(total);
+            
+            const processBtn = document.getElementById('processBtn');
+            processBtn.disabled = cart.length === 0;
+        }
+
+        function processTransaction() {
+            const customerName = document.getElementById('customerName').value.trim();
+            const customerPhone = document.getElementById('customerPhone').value.trim();
+            
+            if (cart.length === 0) {
+                showNotification('Keranjang masih kosong!', 'error');
+                return;
+            }
+            
+            // Generate transaction ID
+            const transactionId = 'TRX' + Date.now().toString().slice(-8);
+            
+            // Create transaction
+            const transaction = {
+                id: transactions.length + 1,
+                transactionId: transactionId,
+                date: new Date().toISOString().split('T')[0],
+                time: new Date().toLocaleTimeString('id-ID', {hour: '2-digit', minute: '2-digit', second: '2-digit'}),
+                customer: customerName || 'Pelanggan Umum',
+                phone: customerPhone || '-',
+                items: cart.map(item => ({
+                    medicine: item.name,
+                    quantity: item.quantity,
+                    price: item.price
+                })),
+                total: cart.reduce((sum, item) => sum + (item.price * item.quantity), 0)
+            };
+            
+            // Update stock
+            cart.forEach(item => {
+                const medicine = medicines.find(m => m.id === item.medicineId);
+                medicine.stock -= item.quantity;
+            });
+            
+            // Add customer if new and has phone
+            if (customerPhone && customerName && !customers.find(c => c.phone === customerPhone)) {
+                customers.push({
+                    id: customers.length + 1,
+                    name: customerName,
+                    phone: customerPhone,
+                    address: '',
+                    totalTransactions: 1,
+                    lastPurchase: transaction.date
+                });
+            } else if (customerPhone && customerName) {
+                const customer = customers.find(c => c.phone === customerPhone);
+                if (customer) {
+                    customer.totalTransactions++;
+                    customer.lastPurchase = transaction.date;
+                }
+            }
+            
+            transactions.push(transaction);
+            lastTransaction = transaction;
+            
+            // Show print button
+            document.getElementById('printBtn').classList.remove('hidden');
+            
+            // Automatically show receipt modal
+            generateReceiptContent(transaction);
+            document.getElementById('receiptModal').classList.remove('hidden');
+            document.getElementById('receiptModal').classList.add('flex');
+            
+            // Clear form and cart
+            clearCart();
+            document.getElementById('customerName').value = '';
+            document.getElementById('customerPhone').value = '';
+            
+            // Update displays
+            updateDashboard();
+            renderMedicineList();
+            renderCustomerList();
+            
+            showNotification(`Transaksi berhasil! ID: ${transactionId}`, 'success');
+        }
+
+        function clearCart() {
+            cart = [];
+            renderCart();
+            updateTransactionSummary();
+            // Hide print button when cart is cleared
+            document.getElementById('printBtn').classList.add('hidden');
+        }
+
+        function printReceipt() {
+            if (!lastTransaction) {
+                showNotification('Tidak ada transaksi untuk dicetak!', 'error');
+                return;
+            }
+            
+            generateReceiptContent(lastTransaction);
+            document.getElementById('receiptModal').classList.remove('hidden');
+            document.getElementById('receiptModal').classList.add('flex');
+        }
+
+        // Settings Functions
+        function handleLogoUpload(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            
+            if (file.size > 2 * 1024 * 1024) {
+                showNotification('Ukuran file terlalu besar! Maksimal 2MB', 'error');
+                return;
+            }
+            
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                pharmacySettings.logo = e.target.result;
+                updateLogoPreview();
+                showNotification('Logo berhasil diupload!', 'success');
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function updateLogoPreview() {
+            const preview = document.getElementById('logoPreview');
+            if (pharmacySettings.logo) {
+                preview.innerHTML = `<img src="${pharmacySettings.logo}" alt="Logo" class="w-full h-full object-cover rounded-lg">`;
+            } else {
+                preview.innerHTML = '<span class="text-white font-bold text-lg">🏥</span>';
+            }
+            updateHeaderLogo();
+        }
+
+        function updateHeaderLogo() {
+            const headerLogo = document.getElementById('headerLogo');
+            const headerTitle = document.getElementById('headerTitle');
+            const loginLogo = document.getElementById('loginLogo');
+            const loginTitle = document.getElementById('loginTitle');
+            
+            if (pharmacySettings.logo) {
+                const logoImg = `<img src="${pharmacySettings.logo}" alt="Logo" class="w-full h-full object-cover rounded-lg">`;
+                if (headerLogo) headerLogo.innerHTML = logoImg;
+                if (loginLogo) loginLogo.innerHTML = logoImg;
+            } else {
+                if (headerLogo) headerLogo.innerHTML = '<span class="text-white font-bold text-lg">🏥</span>';
+                if (loginLogo) loginLogo.innerHTML = '<span class="text-white font-bold text-2xl">🏥</span>';
+            }
+            
+            if (headerTitle) {
+                headerTitle.textContent = pharmacySettings.name;
+            }
+            if (loginTitle) {
+                loginTitle.textContent = pharmacySettings.name;
+            }
+        }
+
+        function loadPharmacySettings() {
+            const saved = localStorage.getItem('pharmacySettings');
+            if (saved) {
+                pharmacySettings = JSON.parse(saved);
+                
+                // Update form fields if they exist
+                const nameField = document.getElementById('pharmacyName');
+                const addressField = document.getElementById('pharmacyAddress');
+                const phoneField = document.getElementById('pharmacyPhone');
+                
+                if (nameField) nameField.value = pharmacySettings.name;
+                if (addressField) addressField.value = pharmacySettings.address;
+                if (phoneField) phoneField.value = pharmacySettings.phone;
+                
+                updateLogoPreview();
+                updateHeaderLogo();
+            }
+        }
+
+        function savePharmacySettings() {
+            pharmacySettings.name = document.getElementById('pharmacyName').value;
+            pharmacySettings.address = document.getElementById('pharmacyAddress').value;
+            pharmacySettings.phone = document.getElementById('pharmacyPhone').value;
+            
+            localStorage.setItem('pharmacySettings', JSON.stringify(pharmacySettings));
+            updateHeaderLogo();
+            showNotification('Pengaturan apotik berhasil disimpan!', 'success');
+        }
+
+        function saveSystemSettings() {
+            const settings = {
+                autoBackup: document.getElementById('autoBackup').checked,
+                lowStockAlert: document.getElementById('lowStockAlert').checked,
+                lowStockThreshold: parseInt(document.getElementById('lowStockThreshold').value)
+            };
+            
+            localStorage.setItem('systemSettings', JSON.stringify(settings));
+            showNotification('Pengaturan sistem berhasil disimpan!', 'success');
+        }
+
+        function createBackup() {
+            const backupData = {
+                medicines,
+                customers,
+                transactions,
+                users: users.filter(u => u.active),
+                pharmacySettings,
+                timestamp: new Date().toISOString()
+            };
+            
+            const dataStr = JSON.stringify(backupData, null, 2);
+            const dataBlob = new Blob([dataStr], {type: 'application/json'});
+            
+            const link = document.createElement('a');
+            link.href = URL.createObjectURL(dataBlob);
+            link.download = `apotik-backup-${new Date().toISOString().split('T')[0]}.json`;
+            link.click();
+            
+            showNotification('Backup berhasil dibuat!', 'success');
+        }
+
+        function handleRestore(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const backupData = JSON.parse(e.target.result);
+                    
+                    showConfirmation('Restore akan mengganti semua data yang ada. Lanjutkan?').then(confirmed => {
+                        if (confirmed) {
+                            medicines = backupData.medicines || [];
+                            customers = backupData.customers || [];
+                            transactions = backupData.transactions || [];
+                            users = backupData.users || [];
+                            pharmacySettings = backupData.pharmacySettings || pharmacySettings;
+                            
+                            // Update displays
+                            renderMedicineList();
+                            renderCustomerList();
+                            renderUserList();
+                            updateDashboard();
+                            updateLogoPreview();
+                            
+                            showNotification('Data berhasil di-restore!', 'success');
+                        }
+                    });
+                } catch (error) {
+                    showNotification('File backup tidak valid!', 'error');
+                }
+            };
+            reader.readAsText(file);
+        }
+
+        function generateReceiptContent(transaction) {
+            const receiptContent = document.getElementById('receiptContent');
+            const currentDate = new Date();
+            
+            receiptContent.innerHTML = `
+                <div class="text-center mb-4">
+                    ${pharmacySettings.logo ? `
+                        <div class="flex justify-center mb-2">
+                            <img src="${pharmacySettings.logo}" alt="Logo" class="w-12 h-12 object-cover rounded">
+                        </div>
+                    ` : ''}
+                    <div class="text-lg font-bold">${pharmacySettings.name}</div>
+                    <div class="text-sm">${pharmacySettings.address}</div>
+                    <div class="text-sm">Telp: ${pharmacySettings.phone}</div>
+                    <div class="border-t border-dashed border-gray-400 my-2"></div>
+                </div>
+                
+                <div class="mb-4">
+                    <div class="flex justify-between">
+                        <span>No. Transaksi:</span>
+                        <span>${transaction.transactionId}</span>
+                    </div>
+                    <div class="flex justify-between">
+                        <span>Tanggal:</span>
+                        <span>${formatDate(transaction.date)}</span>
+                    </div>
+                    <div class="flex justify-between">
+                        <span>Waktu:</span>
+                        <span>${transaction.time}</span>
+                    </div>
+                    <div class="flex justify-between">
+                        <span>Pelanggan:</span>
+                        <span>${transaction.customer}</span>
+                    </div>
+                    ${transaction.phone !== '-' ? `
+                    <div class="flex justify-between">
+                        <span>Telepon:</span>
+                        <span>${transaction.phone}</span>
+                    </div>
+                    ` : ''}
+                    <div class="border-t border-dashed border-gray-400 my-2"></div>
+                </div>
+                
+                <div class="mb-4">
+                    ${transaction.items.map(item => `
+                        <div class="mb-2">
+                            <div class="flex justify-between">
+                                <span class="font-medium">${item.medicine}</span>
+                            </div>
+                            <div class="flex justify-between text-sm">
+                                <span>${item.quantity} x ${formatCurrency(item.price)}</span>
+                                <span>${formatCurrency(item.quantity * item.price)}</span>
+                            </div>
+                        </div>
+                    `).join('')}
+                    <div class="border-t border-dashed border-gray-400 my-2"></div>
+                </div>
+                
+                <div class="mb-4">
+                    <div class="flex justify-between text-lg font-bold">
+                        <span>TOTAL:</span>
+                        <span>${formatCurrency(transaction.total)}</span>
+                    </div>
+                </div>
+                
+                <div class="text-center text-sm mt-4">
+                    <div>Terima kasih atas kunjungan Anda!</div>
+                    <div>Semoga lekas sembuh</div>
+                    <div class="mt-2">Barang yang sudah dibeli</div>
+                    <div>tidak dapat dikembalikan</div>
+                </div>
+            `;
+        }
+
+        function hideReceiptModal() {
+            document.getElementById('receiptModal').classList.add('hidden');
+            document.getElementById('receiptModal').classList.remove('flex');
+        }
+
+        function printReceiptContent() {
+            const transaction = lastTransaction;
+            if (!transaction) return;
+            
+            const printWindow = window.open('', '_blank');
+            
+            printWindow.document.write(`
+                <!DOCTYPE html>
+                <html>
+                <head>
+                    <title>Struk Transaksi - ${transaction.transactionId}</title>
+                    <meta charset="UTF-8">
+                    <style>
+                        @page {
+                            size: 58mm auto;
+                            margin: 0;
+                        }
+                        
+                        body {
+                            font-family: 'Courier New', monospace;
+                            font-size: 9px;
+                            line-height: 1.2;
+                            margin: 0;
+                            padding: 2mm;
+                            width: 54mm;
+                            color: #000;
+                            background: #fff;
+                        }
+                        
+                        .center { text-align: center; }
+                        .left { text-align: left; }
+                        .right { text-align: right; }
+                        
+                        .bold { font-weight: bold; }
+                        .large { font-size: 11px; }
+                        .small { font-size: 8px; }
+                        
+                        .mb-1 { margin-bottom: 1mm; }
+                        .mb-2 { margin-bottom: 2mm; }
+                        .mb-3 { margin-bottom: 3mm; }
+                        .mt-2 { margin-top: 2mm; }
+                        
+                        .line {
+                            border-top: 1px dashed #000;
+                            margin: 2mm 0;
+                            height: 0;
+                        }
+                        
+                        .double-line {
+                            border-top: 1px solid #000;
+                            margin: 2mm 0;
+                            height: 0;
+                        }
+                        
+                        .row {
+                            display: flex;
+                            justify-content: space-between;
+                            margin-bottom: 1mm;
+                        }
+                        
+                        .item-row {
+                            margin-bottom: 1mm;
+                        }
+                        
+                        .item-name {
+                            font-weight: bold;
+                            margin-bottom: 0.5mm;
+                        }
+                        
+                        .item-detail {
+                            display: flex;
+                            justify-content: space-between;
+                            font-size: 8px;
+                        }
+                        
+                        .total-row {
+                            font-weight: bold;
+                            font-size: 10px;
+                            margin-top: 1mm;
+                        }
+                        
+                        .logo {
+                            width: 20mm;
+                            height: 20mm;
+                            margin: 0 auto 2mm auto;
+                            display: block;
+                        }
+                        
+                        @media print {
+                            body { 
+                                margin: 0; 
+                                padding: 1mm;
+                                -webkit-print-color-adjust: exact;
+                                print-color-adjust: exact;
+                            }
+                        }
+                    </style>
+                </head>
+                <body>
+                    <div class="center">
+                        ${pharmacySettings.logo ? `<img src="${pharmacySettings.logo}" alt="Logo" class="logo">` : ''}
+                        <div class="bold large mb-1">${pharmacySettings.name}</div>
+                        <div class="small mb-1">${pharmacySettings.address}</div>
+                        <div class="small mb-2">Telp: ${pharmacySettings.phone}</div>
+                    </div>
+                    
+                    <div class="line"></div>
+                    
+                    <div class="mb-2">
+                        <div class="row">
+                            <span>No. Transaksi</span>
+                            <span class="bold">${transaction.transactionId}</span>
+                        </div>
+                        <div class="row">
+                            <span>Tanggal</span>
+                            <span>${formatDateForReceipt(transaction.date)}</span>
+                        </div>
+                        <div class="row">
+                            <span>Waktu</span>
+                            <span>${transaction.time}</span>
+                        </div>
+                        <div class="row">
+                            <span>Kasir</span>
+                            <span>${currentUser ? currentUser.name : 'Admin'}</span>
+                        </div>
+                        <div class="row">
+                            <span>Pelanggan</span>
+                            <span>${transaction.customer}</span>
+                        </div>
+                        ${transaction.phone !== '-' ? `
+                        <div class="row">
+                            <span>Telepon</span>
+                            <span>${transaction.phone}</span>
+                        </div>
+                        ` : ''}
+                    </div>
+                    
+                    <div class="line"></div>
+                    
+                    <div class="mb-2">
+                        ${transaction.items.map(item => `
+                            <div class="item-row">
+                                <div class="item-name">${item.medicine}</div>
+                                <div class="item-detail">
+                                    <span>${item.quantity} x ${formatCurrencyForReceipt(item.price)}</span>
+                                    <span class="bold">${formatCurrencyForReceipt(item.quantity * item.price)}</span>
+                                </div>
+                            </div>
+                        `).join('')}
+                    </div>
+                    
+                    <div class="line"></div>
+                    
+                    <div class="row total-row">
+                        <span>TOTAL</span>
+                        <span>${formatCurrencyForReceipt(transaction.total)}</span>
+                    </div>
+                    
+                    <div class="double-line"></div>
+                    
+                    <div class="center small mt-2">
+                        <div class="mb-1">Terima kasih atas kunjungan Anda!</div>
+                        <div class="mb-1">Semoga lekas sembuh</div>
+                        <div class="mb-1">Barang yang sudah dibeli</div>
+                        <div class="mb-2">tidak dapat dikembalikan</div>
+                        <div class="small">Dicetak: ${new Date().toLocaleString('id-ID')}</div>
+                    </div>
+                </body>
+                </html>
+            `);
+            
+            printWindow.document.close();
+            printWindow.focus();
+            
+            setTimeout(() => {
+                printWindow.print();
+                printWindow.close();
+            }, 500);
+        }
+        
+        function formatDateForReceipt(dateString) {
+            return new Date(dateString).toLocaleDateString('id-ID', {
+                day: '2-digit',
+                month: '2-digit',
+                year: 'numeric'
+            });
+        }
+        
+        function formatCurrencyForReceipt(amount) {
+            return new Intl.NumberFormat('id-ID', {
+                minimumFractionDigits: 0,
+                maximumFractionDigits: 0
+            }).format(amount);
+        }
+
+        // Customer management
+        function renderCustomerList() {
+            const tbody = document.getElementById('customerList');
+            
+            if (customers.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="6" class="px-6 py-8 text-center text-gray-500">Belum ada data pelanggan</td></tr>';
+                return;
+            }
+            
+            tbody.innerHTML = customers.map(customer => `
+                <tr class="hover:bg-gray-50">
+                    <td class="px-6 py-4 text-sm font-medium text-gray-900">${customer.id}</td>
+                    <td class="px-6 py-4 text-sm text-gray-900">${customer.name}</td>
+                    <td class="px-6 py-4 text-sm text-gray-600">${customer.phone}</td>
+                    <td class="px-6 py-4 text-sm text-gray-900">${customer.totalTransactions}</td>
+                    <td class="px-6 py-4 text-sm text-gray-600">${formatDate(customer.lastPurchase)}</td>
+                    <td class="px-6 py-4 text-sm">
+                        <button onclick="editCustomer(${customer.id})" class="text-blue-600 hover:text-blue-800 mr-3">Edit</button>
+                        <button onclick="deleteCustomer(${customer.id})" class="text-red-600 hover:text-red-800">Hapus</button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        function showAddCustomerModal() {
+            document.getElementById('addCustomerModal').classList.remove('hidden');
+            document.getElementById('addCustomerModal').classList.add('flex');
+        }
+
+        function hideAddCustomerModal() {
+            document.getElementById('addCustomerModal').classList.add('hidden');
+            document.getElementById('addCustomerModal').classList.remove('flex');
+            document.getElementById('addCustomerForm').reset();
+        }
+
+        function addCustomer(event) {
+            event.preventDefault();
+            
+            const newCustomer = {
+                id: customers.length + 1,
+                name: document.getElementById('newCustomerName').value,
+                phone: document.getElementById('newCustomerPhone').value,
+                address: document.getElementById('newCustomerAddress').value,
+                totalTransactions: 0,
+                lastPurchase: '-'
+            };
+            
+            customers.push(newCustomer);
+            renderCustomerList();
+            updateDashboard();
+            hideAddCustomerModal();
+            
+            showNotification('Pelanggan berhasil ditambahkan!', 'success');
+        }
+
+        function deleteCustomer(id) {
+            showConfirmation('Apakah Anda yakin ingin menghapus pelanggan ini?').then(confirmed => {
+                if (confirmed) {
+                    customers = customers.filter(c => c.id !== id);
+                    renderCustomerList();
+                    updateDashboard();
+                    showNotification('Pelanggan berhasil dihapus!', 'success');
+                }
+            });
+        }
+
+        // Reports
+        function generateReport() {
+            const reportType = document.getElementById('reportType').value;
+            const dateFrom = document.getElementById('dateFrom').value;
+            const dateTo = document.getElementById('dateTo').value;
+            const resultsContainer = document.getElementById('reportResults');
+            
+            if (!dateFrom || !dateTo) {
+                showNotification('Pilih rentang tanggal terlebih dahulu!', 'error');
+                return;
+            }
+            
+            let reportContent = '';
+            
+            switch (reportType) {
+                case 'sales':
+                    reportContent = generateSalesReport(dateFrom, dateTo);
+                    break;
+                case 'inventory':
+                    reportContent = generateInventoryReport();
+                    break;
+                case 'customers':
+                    reportContent = generateCustomerReport();
+                    break;
+            }
+            
+            resultsContainer.innerHTML = reportContent;
+        }
+
+        function generateSalesReport(dateFrom, dateTo) {
+            const filteredTransactions = transactions.filter(t => 
+                t.date >= dateFrom && t.date <= dateTo
+            );
+            
+            const totalSales = filteredTransactions.reduce((sum, t) => sum + t.total, 0);
+            const totalTransactions = filteredTransactions.length;
+            
+            return `
+                <div class="space-y-6">
+                    <div class="flex justify-between items-center">
+                        <h3 class="text-xl font-semibold text-gray-800">Laporan Penjualan</h3>
+                        <p class="text-gray-600">${formatDate(dateFrom)} - ${formatDate(dateTo)}</p>
+                    </div>
+                    
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div class="bg-blue-50 p-4 rounded-lg">
+                            <p class="text-sm text-blue-600 mb-1">Total Penjualan</p>
+                            <p class="text-2xl font-bold text-blue-800">${formatCurrency(totalSales)}</p>
+                        </div>
+                        <div class="bg-green-50 p-4 rounded-lg">
+                            <p class="text-sm text-green-600 mb-1">Total Transaksi</p>
+                            <p class="text-2xl font-bold text-green-800">${totalTransactions}</p>
+                        </div>
+                    </div>
+                    
+                    <div class="overflow-x-auto">
+                        <table class="w-full border border-gray-200">
+                            <thead class="bg-gray-50">
+                                <tr>
+                                    <th class="px-4 py-2 text-left text-sm font-medium text-gray-500">Tanggal</th>
+                                    <th class="px-4 py-2 text-left text-sm font-medium text-gray-500">Pelanggan</th>
+                                    <th class="px-4 py-2 text-left text-sm font-medium text-gray-500">Items</th>
+                                    <th class="px-4 py-2 text-left text-sm font-medium text-gray-500">Total</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-gray-200">
+                                ${filteredTransactions.map(t => `
+                                    <tr>
+                                        <td class="px-4 py-2 text-sm text-gray-900">${formatDate(t.date)}</td>
+                                        <td class="px-4 py-2 text-sm text-gray-900">${t.customer}</td>
+                                        <td class="px-4 py-2 text-sm text-gray-600">${t.items.length} item(s)</td>
+                                        <td class="px-4 py-2 text-sm font-medium text-gray-900">${formatCurrency(t.total)}</td>
+                                    </tr>
+                                `).join('')}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            `;
+        }
+
+        function generateInventoryReport() {
+            const totalValue = medicines.reduce((sum, m) => sum + (m.stock * m.price), 0);
+            const lowStockItems = medicines.filter(m => m.stock <= 10);
+            
+            return `
+                <div class="space-y-6">
+                    <div class="flex justify-between items-center">
+                        <h3 class="text-xl font-semibold text-gray-800">Laporan Inventory</h3>
+                        <p class="text-gray-600">Per ${formatDate(new Date().toISOString().split('T')[0])}</p>
+                    </div>
+                    
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                        <div class="bg-blue-50 p-4 rounded-lg">
+                            <p class="text-sm text-blue-600 mb-1">Total Item</p>
+                            <p class="text-2xl font-bold text-blue-800">${medicines.length}</p>
+                        </div>
+                        <div class="bg-green-50 p-4 rounded-lg">
+                            <p class="text-sm text-green-600 mb-1">Nilai Inventory</p>
+                            <p class="text-2xl font-bold text-green-800">${formatCurrency(totalValue)}</p>
+                        </div>
+                        <div class="bg-red-50 p-4 rounded-lg">
+                            <p class="text-sm text-red-600 mb-1">Stok Menipis</p>
+                            <p class="text-2xl font-bold text-red-800">${lowStockItems.length}</p>
+                        </div>
+                    </div>
+                    
+                    <div class="overflow-x-auto">
+                        <table class="w-full border border-gray-200">
+                            <thead class="bg-gray-50">
+                                <tr>
+                                    <th class="px-4 py-2 text-left text-sm font-medium text-gray-500">Kode</th>
+                                    <th class="px-4 py-2 text-left text-sm font-medium text-gray-500">Nama Obat</th>
+                                    <th class="px-4 py-2 text-left text-sm font-medium text-gray-500">Stok</th>
+                                    <th class="px-4 py-2 text-left text-sm font-medium text-gray-500">Harga</th>
+                                    <th class="px-4 py-2 text-left text-sm font-medium text-gray-500">Nilai</th>
+                                    <th class="px-4 py-2 text-left text-sm font-medium text-gray-500">Status</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-gray-200">
+                                ${medicines.map(m => `
+                                    <tr>
+                                        <td class="px-4 py-2 text-sm font-medium text-gray-900">${m.code}</td>
+                                        <td class="px-4 py-2 text-sm text-gray-900">${m.name}</td>
+                                        <td class="px-4 py-2 text-sm ${m.stock <= 10 ? 'text-red-600 font-medium' : 'text-gray-900'}">${m.stock}</td>
+                                        <td class="px-4 py-2 text-sm text-gray-900">${formatCurrency(m.price)}</td>
+                                        <td class="px-4 py-2 text-sm text-gray-900">${formatCurrency(m.stock * m.price)}</td>
+                                        <td class="px-4 py-2 text-sm">
+                                            <span class="px-2 py-1 text-xs rounded-full ${m.stock <= 10 ? 'bg-red-100 text-red-800' : 'bg-green-100 text-green-800'}">
+                                                ${m.stock <= 10 ? 'Stok Menipis' : 'Normal'}
+                                            </span>
+                                        </td>
+                                    </tr>
+                                `).join('')}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            `;
+        }
+
+        function generateCustomerReport() {
+            const totalCustomers = customers.length;
+            const activeCustomers = customers.filter(c => c.totalTransactions > 0).length;
+            
+            return `
+                <div class="space-y-6">
+                    <div class="flex justify-between items-center">
+                        <h3 class="text-xl font-semibold text-gray-800">Laporan Pelanggan</h3>
+                        <p class="text-gray-600">Per ${formatDate(new Date().toISOString().split('T')[0])}</p>
+                    </div>
+                    
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div class="bg-blue-50 p-4 rounded-lg">
+                            <p class="text-sm text-blue-600 mb-1">Total Pelanggan</p>
+                            <p class="text-2xl font-bold text-blue-800">${totalCustomers}</p>
+                        </div>
+                        <div class="bg-green-50 p-4 rounded-lg">
+                            <p class="text-sm text-green-600 mb-1">Pelanggan Aktif</p>
+                            <p class="text-2xl font-bold text-green-800">${activeCustomers}</p>
+                        </div>
+                    </div>
+                    
+                    <div class="overflow-x-auto">
+                        <table class="w-full border border-gray-200">
+                            <thead class="bg-gray-50">
+                                <tr>
+                                    <th class="px-4 py-2 text-left text-sm font-medium text-gray-500">Nama</th>
+                                    <th class="px-4 py-2 text-left text-sm font-medium text-gray-500">Telepon</th>
+                                    <th class="px-4 py-2 text-left text-sm font-medium text-gray-500">Total Transaksi</th>
+                                    <th class="px-4 py-2 text-left text-sm font-medium text-gray-500">Terakhir Beli</th>
+                                    <th class="px-4 py-2 text-left text-sm font-medium text-gray-500">Status</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-gray-200">
+                                ${customers.map(c => `
+                                    <tr>
+                                        <td class="px-4 py-2 text-sm font-medium text-gray-900">${c.name}</td>
+                                        <td class="px-4 py-2 text-sm text-gray-900">${c.phone}</td>
+                                        <td class="px-4 py-2 text-sm text-gray-900">${c.totalTransactions}</td>
+                                        <td class="px-4 py-2 text-sm text-gray-600">${c.lastPurchase === '-' ? '-' : formatDate(c.lastPurchase)}</td>
+                                        <td class="px-4 py-2 text-sm">
+                                            <span class="px-2 py-1 text-xs rounded-full ${c.totalTransactions > 0 ? 'bg-green-100 text-green-800' : 'bg-gray-100 text-gray-800'}">
+                                                ${c.totalTransactions > 0 ? 'Aktif' : 'Belum Transaksi'}
+                                            </span>
+                                        </td>
+                                    </tr>
+                                `).join('')}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            `;
+        }
+
+        // Utility functions
+        function formatCurrency(amount) {
+            return new Intl.NumberFormat('id-ID', {
+                style: 'currency',
+                currency: 'IDR',
+                minimumFractionDigits: 0
+            }).format(amount);
+        }
+
+        function formatDate(dateString) {
+            return new Date(dateString).toLocaleDateString('id-ID', {
+                year: 'numeric',
+                month: 'short',
+                day: 'numeric'
+            });
+        }
+
+        function showNotification(message, type = 'info') {
+            const notification = document.createElement('div');
+            notification.className = `fixed top-4 right-4 px-6 py-3 rounded-lg shadow-lg z-50 ${
+                type === 'success' ? 'bg-green-500 text-white' :
+                type === 'error' ? 'bg-red-500 text-white' :
+                'bg-blue-500 text-white'
+            }`;
+            notification.textContent = message;
+            
+            document.body.appendChild(notification);
+            
+            setTimeout(() => {
+                notification.remove();
+            }, 3000);
+        }
+
+        function showAllExpiryAlerts() {
+            const today = new Date();
+            const thirtyDaysFromNow = new Date();
+            thirtyDaysFromNow.setDate(today.getDate() + 30);
+            
+            const expiringMedicines = medicines.filter(medicine => {
+                const expiryDate = new Date(medicine.expiry);
+                return expiryDate <= thirtyDaysFromNow && expiryDate >= today;
+            }).sort((a, b) => new Date(a.expiry) - new Date(b.expiry));
+            
+            const expiredMedicines = medicines.filter(medicine => {
+                const expiryDate = new Date(medicine.expiry);
+                return expiryDate < today;
+            });
+            
+            const allAlerts = [...expiredMedicines, ...expiringMedicines];
+            
+            const modal = document.createElement('div');
+            modal.className = 'fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50';
+            modal.innerHTML = `
+                <div class="bg-white rounded-xl shadow-xl w-full max-w-2xl mx-4 max-h-[80vh] overflow-y-auto">
+                    <div class="p-6">
+                        <div class="flex justify-between items-center mb-4">
+                            <h3 class="text-xl font-semibold text-gray-800 flex items-center">
+                                <span class="text-2xl mr-2">⚠️</span>
+                                Semua Peringatan Obat Expired
+                            </h3>
+                            <button onclick="this.closest('.fixed').remove()" class="text-gray-500 hover:text-gray-700 text-xl">✕</button>
+                        </div>
+                        
+                        <div class="space-y-3">
+                            ${allAlerts.map(medicine => {
+                                const expiryDate = new Date(medicine.expiry);
+                                const isExpired = expiryDate < today;
+                                const daysUntilExpiry = Math.ceil((expiryDate - today) / (1000 * 60 * 60 * 24));
+                                
+                                return `
+                                    <div class="flex justify-between items-center p-4 ${isExpired ? 'bg-red-50 border border-red-200' : 'bg-yellow-50 border border-yellow-200'} rounded-lg">
+                                        <div class="flex-1">
+                                            <p class="font-medium ${isExpired ? 'text-red-800' : 'text-yellow-800'}">${medicine.name}</p>
+                                            <p class="text-sm ${isExpired ? 'text-red-600' : 'text-yellow-600'}">${medicine.code} - Stok: ${medicine.stock} - ${medicine.category}</p>
+                                        </div>
+                                        <div class="text-right">
+                                            <p class="text-sm font-medium ${isExpired ? 'text-red-800' : 'text-yellow-800'}">
+                                                ${formatDate(medicine.expiry)}
+                                            </p>
+                                            <p class="text-xs ${isExpired ? 'text-red-600' : 'text-yellow-600'}">
+                                                ${isExpired ? 'EXPIRED!' : `${daysUntilExpiry} hari lagi`}
+                                            </p>
+                                        </div>
+                                    </div>
+                                `;
+                            }).join('')}
+                        </div>
+                        
+                        <div class="mt-6 text-center">
+                            <button onclick="this.closest('.fixed').remove()" class="bg-gray-500 hover:bg-gray-600 text-white px-6 py-2 rounded-lg font-medium transition-colors">
+                                Tutup
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            `;
+            
+            document.body.appendChild(modal);
+        }
+
+        function showConfirmation(message) {
+            // Create custom confirmation modal instead of using confirm()
+            return new Promise((resolve) => {
+                const modal = document.createElement('div');
+                modal.className = 'fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50';
+                modal.innerHTML = `
+                    <div class="bg-white rounded-xl shadow-xl p-6 w-full max-w-md mx-4">
+                        <h3 class="text-lg font-semibold text-gray-800 mb-4">Konfirmasi</h3>
+                        <p class="text-gray-600 mb-6">${message}</p>
+                        <div class="flex gap-3">
+                            <button onclick="confirmAction(true)" class="flex-1 bg-red-500 hover:bg-red-600 text-white py-2 rounded-lg font-medium transition-colors">
+                                Ya, Keluar
+                            </button>
+                            <button onclick="confirmAction(false)" class="flex-1 bg-gray-500 hover:bg-gray-600 text-white py-2 rounded-lg font-medium transition-colors">
+                                Batal
+                            </button>
+                        </div>
+                    </div>
+                `;
+                
+                document.body.appendChild(modal);
+                
+                window.confirmAction = (result) => {
+                    modal.remove();
+                    delete window.confirmAction;
+                    resolve(result);
+                };
+            });
+        }
+
+        // Placeholder functions for edit operations
+        function editCustomer(id) {
+            showNotification('Fitur edit pelanggan akan segera tersedia!', 'info');
+        }
+    </script>
+<script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'9910543e25fdfcfc',t:'MTc2MDg3NzQ3OS4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
